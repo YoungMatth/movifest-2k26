@@ -10,6 +10,9 @@ export function deriveVisibleClockSeconds(match: Pick<Match, "status" | "timing"
   if (match.status === "overtime") return null;
   if (match.status !== "live" || !match.timing.clockUpdatedAt) return Math.max(match.timing.remainingSeconds, 0);
 
+  const startedAtMs = match.timing.startedAt ? new Date(match.timing.startedAt).getTime() : Number.NaN;
+  if (Number.isFinite(startedAtMs) && nowMs < startedAtMs) return Math.max(match.timing.remainingSeconds, 0);
+
   const updatedAtMs = new Date(match.timing.clockUpdatedAt).getTime();
   const elapsedSeconds = Number.isFinite(updatedAtMs) ? Math.max(Math.floor((nowMs - updatedAtMs) / 1000), 0) : 0;
   return Math.max(match.timing.remainingSeconds - elapsedSeconds, 0);

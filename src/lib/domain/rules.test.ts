@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Match, MatchParticipant, MatchStatus } from "@/lib/domain/tournament";
-import { calculateGroupStandings, evaluateMatch } from "@/lib/domain/rules";
+import { calculateGroupStandings, deriveVisibleClockSeconds, evaluateMatch } from "@/lib/domain/rules";
 
 interface MatchFactoryOptions {
   id?: string;
@@ -78,6 +78,24 @@ describe("match completion rules", () => {
     expect(evaluateMatch(match({ status: "overtime", homeScore: 19, awayScore: 17, homeOvertimePoints: 2 }))).toEqual({
       state: "finished", winnerTeamId: "alpha", reason: "overtime_target",
     });
+  });
+});
+
+describe("visible match clock", () => {
+  it("does not consume time before the authoritative start", () => {
+    const stagedMatch = match({ remainingSeconds: 318 });
+    stagedMatch.timing.startedAt = "2026-09-03T16:25:00Z";
+    stagedMatch.timing.clockUpdatedAt = "2026-08-17T18:20:00Z";
+
+    expect(deriveVisibleClockSeconds(stagedMatch, Date.parse("2026-08-17T18:30:00Z"))).toBe(318);
+  });
+
+  it("derives a live countdown locally from the last committed anchor", () => {
+    const liveMatch = match({ remainingSeconds: 318 });
+    liveMatch.timing.startedAt = "2026-09-03T16:25:00Z";
+    liveMatch.timing.clockUpdatedAt = "2026-09-03T16:26:00Z";
+
+    expect(deriveVisibleClockSeconds(liveMatch, Date.parse("2026-09-03T16:26:08Z"))).toBe(310);
   });
 });
 

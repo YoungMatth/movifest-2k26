@@ -13,10 +13,9 @@ export function SiteFooter() {
       <div className={styles.wordmark} aria-hidden="true">MOVIFEST</div>
       <div className={styles.meta}>
         <span>3V3 OPEN · 03.09.26</span>
-        <span>Demo data · M0 prototype</span>
+        <span>Official tournament feed</span>
         <span>© 2026 MOVIFEST</span>
       </div>
     </footer>
   );
 }
-

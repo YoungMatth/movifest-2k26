@@ -5,7 +5,11 @@ import styles from "./state.module.css";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error(error);
+    console.error("Official tournament feed unavailable", {
+      name: error.name,
+      message: error.message,
+      digest: error.digest,
+    });
   }, [error]);
 
   return (
@@ -14,10 +18,9 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <div>
         <p className={styles.stateKicker}>Signal lost / 500</p>
         <h1>Il feed ha perso palla.</h1>
-        <p>I dati live non sono disponibili in questo momento. Riprova: la partita non si ferma qui.</p>
+        <p>Il feed ufficiale non è disponibile in questo momento. Nessun punteggio demo è stato mostrato al suo posto.</p>
         <button type="button" onClick={reset}>Riconnetti il feed →</button>
       </div>
     </main>
   );
 }
-

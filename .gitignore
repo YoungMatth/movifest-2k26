@@ -12,6 +12,7 @@
 # local environment
 .env*
 !.env.example
+/supabase/.temp/
 
 # testing and logs
 /coverage

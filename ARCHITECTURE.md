@@ -2,121 +2,83 @@
 
 ## Decision summary
 
-MOVIFEST is a Next.js 16 App Router application deployed to Vercel. Public pages are React Server Components by default; only the navigation drawer, schedule filters, countdown, and visible game clock are client islands. Supabase PostgreSQL is the eventual system of record, while the demo repository remains a first-class local and CI mode.
+MOVIFEST is a Next.js 16 App Router application deployed to Vercel. Public pages are React Server Components by default; navigation, filters, countdown, and visible game clocks remain small client islands. Supabase PostgreSQL is the staging system of record, while the deterministic demo repository remains a supported local and CI mode.
 
-The public UI depends on `TournamentRepository`, never directly on Supabase. Tournament size, groups, stage sequence, and qualification rules are data—not source-code constants.
+The UI depends on `TournamentRepository`, never on Supabase rows. Tournament size, groups, stage sequence, and qualification rules remain data rather than source-code constants.
 
-## Repository shape
+## Runtime shape
 
 ```text
 src/
-  app/                         routes, global states, route composition
-    matches/[id]/              state-aware Match Center
-    teams/[slug]/              team record, roster, schedule, results
-  components/
-    home/                      approved editorial homepage
-    live/                      compact homepage broadcast module
-    standings/                 responsive semantic standings table
-    tournament/                public-page hero, broadcast, clock, match rows
-    layout/                    navigation and footer
+  app/                           routes and loading/error/not-found states
+  components/                    approved MOVIFEST public presentation
   lib/
+    config/
+      environment.ts             strict data-source selection
+      event.ts                   Europe/Rome formatting
     data/
-      tournament-repository.ts infrastructure-independent read contract
-      demo-repository.ts       deterministic local data
-      supabase-repository.ts   server-only public Supabase adapter
-      index.ts                 automatic adapter selection
-    domain/
-      tournament.ts            strict tournament entities
-      rules.ts                 match decisions and standings engine
-      selectors.ts             route-independent derived views
+      tournament-repository.ts   infrastructure-independent read contract
+      demo-repository.ts         deterministic fallback when intentionally selected
+      supabase-repository.ts     typed server-only public adapter
+      index.ts                   adapter selection
+    domain/                      tournament entities, rules, selectors
+    supabase/
+      database.types.ts          generated from linked staging
+      mappers.ts                 validated database-to-domain boundary
+      realtime.ts                typed match-state subscription preparation
 supabase/
-  migrations/                 production schema and RLS
-  seed.sql                     local development content only
+  migrations/                   immutable schema/RLS history
+  seed.sql                       deterministic development tournament
+  seeds/                         ordered staging seed corrections
+  tests/database/               rollback-only pgTAP security/integrity tests
 ```
 
-## Repository adapter behavior
+## Data-source behavior
 
-Every public route requests an event-scoped `TournamentSnapshot`. This prevents route components from creating infrastructure-specific request waterfalls and gives demo and Supabase modes the same contract.
+`resolveTournamentDataConfiguration` is the single environment boundary:
 
-Selection order:
+1. `MOVIFEST_DATA_SOURCE=demo` explicitly selects demo.
+2. `MOVIFEST_DATA_SOURCE=supabase` requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+3. With no override, both public variables select Supabase; neither selects demo.
+4. Partial or invalid configuration throws.
+5. After Supabase is selected, transport, validation, missing-slug, or relationship failures propagate to the route error boundary. Official data is never silently replaced with demo scores.
 
-1. If `MOVIFEST_DATA_SOURCE=demo`, use `DemoTournamentRepository`.
-2. Otherwise, if both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` exist, use `SupabaseTournamentRepository`.
-3. If either Supabase value is absent, fall back to demo data automatically.
+The public adapter accepts no service-role or secret key. Its `SupabaseClient<Database>` is generated-schema typed. Mapper functions validate constrained text, JSON configuration, required relationships, participant completeness, and the event timezone before producing domain entities.
 
-The Supabase adapter runs only in the server module graph, uses the anonymous publishable key, selects published rows through RLS, and validates returned values while mapping them into domain entities. No service-role key is accepted by the public adapter.
+## Public routes
 
-## Public routes after M1
-
-- `/` — approved command-center homepage
-- `/live` — current broadcast surface plus useful next-game fallback
-- `/matches` — filterable schedule and results center
-- `/matches/[id]` — state-aware live, scheduled, cancelled, or finished Match Center
+- `/` — event command center
+- `/live` — live broadcast plus next-game fallback
+- `/matches` and `/matches/[id]` — schedule, results, and Match Center
 - `/standings` — computed tables for every configured group
-- `/teams` — configurable team directory
-- `/teams/[slug]` — roster, record, next match, and results
-- `/contests/3pt` — intentionally retained M0.5 shell
-- `/one-on-one` — intentionally retained M0.5 shell
-- `/predictions` — intentionally retained M0.5 shell
-- `/sponsors` — intentionally retained M0.5 shell
+- `/teams` and `/teams/[slug]` — directory, records, roster, and match history
+- `/contests/3pt`, `/one-on-one`, `/predictions`, `/sponsors` — approved shells; not M2A implementations
 
-## Match timer architecture
+## Time and clock architecture
 
-The database does not receive one update per second. A clock state transition persists:
+PostgreSQL stores `timestamptz`; event rendering uses the IANA zone `Europe/Rome` through `src/lib/config/event.ts`. No UTC+1/UTC+2 constant is permitted.
 
-- `status`
-- `duration_seconds`
-- `remaining_seconds`
-- `clock_updated_at`
-- `started_at`
-- `paused_at` when paused
-- `overtime_started_at` when regulation ties
-- `ended_at` when final
+The database never receives timer ticks. It persists match status, duration, remaining seconds, `clock_updated_at`, and transition timestamps. While live, the browser derives the visible countdown from the latest committed state and clamps it at zero. Reconnect behavior must refetch the authoritative snapshot.
 
-While status is `live`, the browser derives `remaining_seconds - elapsed(clock_updated_at, now)` once per second and clamps at zero. Paused, scheduled, and finished states render their stored value. Overtime renders no regulation countdown and instead communicates first-to-two overtime points.
+## Realtime boundary
 
-Starting, pausing, resuming, transitioning to overtime, and finalizing are future trusted server transactions. Supabase Realtime will publish committed state transitions, not timer ticks. A reconnect refetches the authoritative snapshot.
+The Realtime publication contains `matches`, `match_participants`, and `announcements`; match tables use full replica identity. `subscribeToTournamentMatchState` listens only to updates for one tournament and emits generated-type match or participant rows. Future M2B UI must map/refetch authoritative state after notifications. No scoring controls or writes exist in M2A.
 
-## Competition logic
+## Authorization boundary
 
-`src/lib/domain/rules.ts` is the only competition-rule authority used by the public pages and tests.
+RLS and explicit grants—not frontend routes—authorize access.
 
-- Regulation ends at the first valid score of 21 or when the 9:00 clock expires with a leader.
-- A regulation tie transitions to overtime.
-- Overtime has no regulation clock and ends when one team reaches two overtime points.
-- Standings include `finished` matches only.
-- Ties sort by wins, tied-cohort head-to-head wins, point differential, points scored, then supplied draw order.
+- Anonymous users read only published/active public tournament data.
+- Authenticated users without a membership receive no administrative rows or writes.
+- Directors own structural and match-preparation writes.
+- Content editors may manage team/player/roster content plus sponsors and announcements.
+- Scorekeepers deliberately have no broad match-table mutation policy. M2B scoring must use narrow transactional server commands with audit, idempotency, version checks, and safe undo.
 
-The fallback draw order is deterministic for software behavior, but it does not claim that a sporting draw has occurred. Qualification and bracket progression remain unimplemented until the format is approved.
+## Reliability and testing
 
-## Runtime boundaries
-
-```mermaid
-flowchart LR
-  U["Mobile / Desktop"] --> N["Next.js server routes"]
-  N --> R["TournamentRepository"]
-  R --> D["Demo adapter"]
-  R --> S["Supabase public adapter"]
-  S --> P["PostgreSQL + RLS"]
-  P --> RT["Realtime state transitions"]
-  RT --> C["Small client clock / filters"]
-  N --> C
-```
-
-Official writes are not part of M1. M2 scoring actions must use authenticated, schema-validated, idempotent server commands and transactions; the browser must never update protected tables directly.
-
-## Reliability, performance, and accessibility
-
-- Useful public HTML renders on the server.
-- Client JavaScript is restricted to interaction and derived time.
-- Fonts are self-hosted; court texture and geometry are CSS/SVG.
-- Data-driven routes include useful empty or next-state fallbacks.
-- Interactive controls retain 44px targets, visible focus, and semantic labels.
-- Standings keep all required statistics visible at 375px without page-level horizontal scrolling.
-
-## Testing strategy
-
-- Vitest covers regulation, 21-point wins, overtime, standings, all confirmed tiebreaks, and the demo repository contract.
-- Next.js type generation/build validates dynamic route parameters and static demo paths.
-- Browser QA covers all required widths, schedule filters, dynamic match states, long names, empty-ready fallbacks, tables, and navigation.
-- M2 adds database-function tests and authenticated scoring journeys before any operator console is considered complete.
+- Server-rendered public HTML remains the critical path.
+- Loading, empty, no-live, no-roster, not-found, slow, and error states are explicit.
+- Vitest covers domain rules, environment selection, repository behavior, and mapping validation.
+- `pnpm test:staging` exercises hosted public reads and anonymous RLS denials.
+- pgTAP suites cover authenticated roles and integrity inside rolled-back transactions; the CLI runner requires Docker Desktop.
+- Production builds query the configured staging repository and generate every public match/team path.

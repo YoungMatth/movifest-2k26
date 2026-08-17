@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MatchClock } from "@/components/tournament/match-clock";
 import { ArrowRightIcon, BallIcon } from "@/components/ui/icons";
 import { findCourt, findTeam, getParticipant, type Court, type Match, type Team } from "@/lib/domain/tournament";
+import { formatEventSyncTime } from "@/lib/config/event";
 import styles from "./live-game.module.css";
 
 interface LiveGameProps {
@@ -17,13 +18,7 @@ export function LiveGame({ match, teams, courts, updatedAt }: LiveGameProps) {
   const home = findTeam(teams, homeParticipant.teamId);
   const away = findTeam(teams, awayParticipant.teamId);
   const court = findCourt(courts, match.courtId);
-  const updatedTime = new Intl.DateTimeFormat("it-IT", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    timeZone: "Europe/Rome",
-  }).format(new Date(updatedAt));
+  const updatedTime = formatEventSyncTime(updatedAt);
 
   return (
     <article className={styles.board} aria-label={`Partita live: ${home.name} ${homeParticipant.score}, ${away.name} ${awayParticipant.score}`}>

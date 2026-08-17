@@ -1,3 +1,5 @@
+import { formatEventDate, formatEventTime } from "@/lib/config/event";
+
 export const MATCH_STATUSES = [
   "scheduled",
   "ready",
@@ -247,20 +249,11 @@ export function isUpcomingMatchStatus(status: MatchStatus): boolean {
 }
 
 export function formatMatchTime(isoDate: string): string {
-  return new Intl.DateTimeFormat("it-IT", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Europe/Rome",
-  }).format(new Date(isoDate));
+  return formatEventTime(isoDate);
 }
 
 export function formatMatchDate(isoDate: string): string {
-  return new Intl.DateTimeFormat("it-IT", {
-    day: "2-digit",
-    month: "short",
-    timeZone: "Europe/Rome",
-  }).format(new Date(isoDate));
+  return formatEventDate(isoDate);
 }
 
 export function formatGameClock(totalSeconds: number): string {

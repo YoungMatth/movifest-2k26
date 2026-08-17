@@ -1,76 +1,59 @@
 # Product Roadmap
 
-## M0 — Foundation and art-direction prototype (complete)
+## M0 — Foundation and art direction (complete)
 
-- Product/architecture/database contracts
-- Next.js strict TypeScript scaffold and quality scripts
-- Global MOVIFEST design system and responsive navigation
-- Production-quality homepage with countdown, live-game module, schedule, standings, rules, and sponsor treatment
-- Typed demo repository with realistic teams, players, and matches
-- Loading, empty, error, and not-found states
-- Mobile/desktop visual QA, lint, typecheck, and production build
+- Product, architecture, database, Next.js, design system, homepage, demo data, and base states
+- Mobile/desktop visual QA and production quality gates
 
-Exit: the team can judge the visual direction and the code is a credible production foundation.
+## M0.5 — Readability and information architecture (complete)
 
-## M0.5 — Readability and information architecture refinement (complete)
+- Event-day legibility, navigation across eight product areas, route shells, touch targets, and responsive standings
 
-- Raised operational labels and metadata to a legible mobile floor with stronger supporting-text contrast
-- Added immediate live-game and next-game status at the top of the homepage
-- Reworked mobile standings to fit the viewport without horizontal scrolling
-- Expanded the route-ready navigation to Live, Matches, Standings, Teams, 3PT Contest, 1V1, Predictions, and Sponsors
-- Added a homepage tournament directory and lightweight route shells without implementing M1 features
-- Made match, team, schedule, and match-center affordances explicit and keyboard accessible
-- Revalidated the required mobile, tablet, and desktop breakpoints
+## M1 — Public tournament model and routes (complete)
 
-Exit: the product reads clearly under event-day conditions and communicates its future multipage structure without changing the MOVIFEST identity.
+- Configurable domain model, repository contract, tested rules, normalized schema, development seed
+- Live, Matches, Match Center, Standings, Teams, and Team Profile routes
 
-## M1 — Supabase foundation and public tournament data (complete)
+## M2A — Supabase staging integration and security validation (complete)
 
-- Created normalized migrations, separate development seed data, documented RLS, and the demo/Supabase repository adapters
-- Encoded confirmed regulation, overtime, foul, shot-clock, and standings tiebreak rules without fixing tournament size
-- Implemented Live, Matches, Match Center, Standings, Teams, and Team Profile routes
-- Added public announcement data and the publication/RLS foundation; admin publishing UI remains out of scope
-- Added deterministic competition-rule and demo repository contract tests
+- Project-local Supabase CLI and verified link to MOVIFEST staging
+- Current publishable-key convention; legacy anon-key variable removed
+- Strict demo/Supabase selection with no silent fallback after real-data failure
+- Reviewed/applied core and explicit-grant migrations; staging seed loaded
+- Generated linked-schema TypeScript types and validated database-to-domain mappers
+- Hosted public-read/anonymous-write RLS validation plus rollback-only authenticated-role pgTAP suites
+- Europe/Rome time formatting and typed Realtime match-state subscription preparation
+- Supabase-backed production build and public-route regression QA
 
-Exit: staff can populate staging data; all core public pages run from Supabase.
+Exit: the real staging database is the validated public source; M2B can add trusted scoring operations without changing public component contracts.
 
-## M2 — Live scoring operations
+## M2B — Live scoring operations (next)
 
-- Auth and event roles
-- Mobile-first scorekeeper console with safe undo and match finalization
-- Transactional match events, continuous clock synchronization, audit trail, and idempotency
-- Realtime public match updates, reconnect/degraded behavior, and operational monitoring
-- Full event rehearsal with concurrent devices
+- Supabase Auth session handling and operator onboarding
+- Narrow transactional commands for start, pause, resume, score/foul events, overtime, and finalization
+- Append-only scoring audit trail, idempotency keys, optimistic version checks, safe undo, and director override
+- Mobile-first scorekeeper console with explicit offline/degraded/reconnect behavior
+- Realtime public refetch after committed transitions; never per-second database writes
+- Concurrent-device rehearsal, recovery drills, authenticated pgTAP execution, and operator runbook
 
-Exit: a complete test tournament can be scored and recovered without direct database edits.
+Exit: a complete staging tournament can be scored, audited, corrected, and recovered without direct table editing.
 
 ## M3 — Tournament automation
 
-- Confirmed tie-break engine and automatic group standings
-- Knockout seeding/bracket progression with director override and audit
+- Confirmed qualification policy, official standing snapshots, bracket seeding/progression, override audit
 - 1v1 bracket and 3-point contest operations/leaderboards
 - Dispute, forfeit, delay, and reschedule workflows
 
-Exit: all official competition formats progress reliably from scored results.
-
 ## M4 — Player engagement and broadcast surfaces
 
-- Player registration linkage and Pick’em lock/scoring/leaderboard
-- Arena Mode for 16:9 displays with rotation, live clock, sponsor inventory, and offline fallback
-- Server-rendered social result graphics
-- Sponsor manager, impression-safe carousel behavior, and campaign scheduling
-
-Exit: engagement and venue surfaces use the same authoritative tournament state.
+- Player registration linkage, Pick’em locks/scoring/leaderboard
+- Arena Mode, social result graphics, sponsor management and campaign behavior
 
 ## M5 — Launch hardening
 
-- Accessibility audit, device/browser matrix, visual regression, load tests, and poor-network drills
-- Backup/restore rehearsal, operator runbook, incident contacts, and credential rotation
-- Analytics/observability dashboards and alert thresholds
-- Content freeze, production data validation, DNS/deployment, and staff training
+- Accessibility/device/browser/load/poor-network audits
+- Backup/restore rehearsal, observability, credential rotation, deployment and staff training
 
-Exit: launch checklist signed off before September 3, 2026.
+## Immediate recommendation
 
-## Immediate next milestone recommendation
-
-Proceed with **M2** only after a Supabase staging project is linked and the migration/RLS policies have been exercised against real authenticated roles. M2 should implement transactional score events, pause/resume/finalization commands, operator auth, safe undo, realtime reconnect behavior, and audit history before presenting an admin console as event-ready.
+Proceed only with **M2B** as defined above. Do not combine it with predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode. Before M2B exit, run the authenticated pgTAP suites from a Docker-enabled workstation and prove concurrent scoring recovery on staging.

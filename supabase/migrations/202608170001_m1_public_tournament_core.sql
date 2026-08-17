@@ -32,6 +32,8 @@ create table public.tournaments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (ends_at > starts_at),
+  check (timezone = 'Europe/Rome'),
+  check ((is_published = false) or (status <> 'draft')),
   check ((is_published = false) or (published_at is not null))
 );
 
@@ -100,6 +102,7 @@ create table public.groups (
   updated_at timestamptz not null default now(),
   unique (tournament_id, slug),
   unique (id, tournament_id),
+  unique (id, tournament_id, stage_id),
   foreign key (stage_id, tournament_id) references public.stages(id, tournament_id) on delete cascade
 );
 
@@ -178,15 +181,15 @@ create table public.matches (
   court_id uuid not null,
   scheduled_at timestamptz not null,
   status text not null default 'scheduled' check (status in ('scheduled', 'ready', 'live', 'paused', 'overtime', 'finished', 'cancelled')),
-  duration_seconds integer not null default 540 check (duration_seconds > 0),
+  duration_seconds integer not null default 540 check (duration_seconds between 60 and 3600),
   remaining_seconds integer not null default 540 check (remaining_seconds >= 0 and remaining_seconds <= duration_seconds),
-  shot_clock_seconds integer not null default 14 check (shot_clock_seconds > 0),
+  shot_clock_seconds integer not null default 14 check (shot_clock_seconds between 1 and 60),
   started_at timestamptz,
   clock_updated_at timestamptz,
   paused_at timestamptz,
   overtime_started_at timestamptz,
   ended_at timestamptz,
-  target_score integer not null default 21 check (target_score > 0),
+  target_score integer not null default 21 check (target_score between 1 and 100),
   possession_team_id uuid,
   winner_team_id uuid,
   last_play text,
@@ -196,14 +199,15 @@ create table public.matches (
   updated_at timestamptz not null default now(),
   unique (id, tournament_id),
   foreign key (stage_id, tournament_id) references public.stages(id, tournament_id),
-  foreign key (group_id, tournament_id) references public.groups(id, tournament_id),
+  foreign key (group_id, tournament_id, stage_id) references public.groups(id, tournament_id, stage_id),
   foreign key (court_id, tournament_id) references public.courts(id, tournament_id),
   foreign key (possession_team_id, tournament_id) references public.teams(id, tournament_id),
   foreign key (winner_team_id, tournament_id) references public.teams(id, tournament_id),
   check ((status <> 'live') or (started_at is not null and clock_updated_at is not null)),
-  check ((status <> 'paused') or (paused_at is not null)),
-  check ((status <> 'overtime') or (overtime_started_at is not null)),
-  check ((status <> 'finished') or (ended_at is not null))
+  check ((status <> 'paused') or (started_at is not null and clock_updated_at is not null and paused_at is not null)),
+  check ((status <> 'overtime') or (started_at is not null and overtime_started_at is not null)),
+  check ((status <> 'finished') or (ended_at is not null)),
+  check (ended_at is null or started_at is null or ended_at >= started_at)
 );
 
 create table public.match_participants (
@@ -239,6 +243,8 @@ create table public.standings (
   tie_break jsonb not null default '{}'::jsonb check (jsonb_typeof(tie_break) = 'object'),
   computed_at timestamptz not null default now(),
   source_version integer not null default 1,
+  check (wins + losses <= played),
+  check (source_version > 0),
   unique (group_id, team_id),
   foreign key (group_id, tournament_id) references public.groups(id, tournament_id) on delete cascade,
   foreign key (team_id, tournament_id) references public.teams(id, tournament_id) on delete cascade
@@ -303,12 +309,81 @@ create trigger match_participants_set_updated_at before update on public.match_p
 create trigger sponsors_set_updated_at before update on public.sponsors for each row execute function public.set_updated_at();
 create trigger announcements_set_updated_at before update on public.announcements for each row execute function public.set_updated_at();
 
-create or replace function public.is_tournament_staff(target_tournament_id uuid, allowed_roles text[] default array['director', 'scorekeeper', 'content_editor'])
+create or replace function public.enforce_match_participant_integrity()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  target_match_id uuid;
+  target_match public.matches%rowtype;
+  participant_count integer;
+  side_count integer;
+  team_count integer;
+begin
+  if tg_table_name = 'matches' then
+    target_match_id := coalesce(new.id, old.id);
+  else
+    target_match_id := coalesce(new.match_id, old.match_id);
+  end if;
+
+  select * into target_match
+  from public.matches
+  where id = target_match_id;
+
+  if not found then
+    return null;
+  end if;
+
+  select count(*), count(distinct side), count(distinct team_id)
+    into participant_count, side_count, team_count
+  from public.match_participants
+  where match_id = target_match_id;
+
+  if participant_count <> 2 or side_count <> 2 or team_count <> 2 then
+    raise exception 'A match must contain exactly one home team and one different away team.'
+      using errcode = '23514';
+  end if;
+
+  if target_match.possession_team_id is not null and not exists (
+    select 1 from public.match_participants
+    where match_id = target_match_id and team_id = target_match.possession_team_id
+  ) then
+    raise exception 'Match possession_team_id must identify a participant.' using errcode = '23514';
+  end if;
+
+  if target_match.winner_team_id is not null and not exists (
+    select 1 from public.match_participants
+    where match_id = target_match_id and team_id = target_match.winner_team_id
+  ) then
+    raise exception 'Match winner_team_id must identify a participant.' using errcode = '23514';
+  end if;
+
+  return null;
+end;
+$$;
+
+create constraint trigger matches_participants_on_insert
+  after insert on public.matches
+  deferrable initially deferred
+  for each row execute function public.enforce_match_participant_integrity();
+
+create constraint trigger matches_participants_on_update
+  after update of possession_team_id, winner_team_id, tournament_id on public.matches
+  deferrable initially deferred
+  for each row execute function public.enforce_match_participant_integrity();
+
+create constraint trigger match_participants_integrity
+  after insert or update or delete on public.match_participants
+  deferrable initially deferred
+  for each row execute function public.enforce_match_participant_integrity();
+
+create or replace function public.is_tournament_staff(target_tournament_id uuid, allowed_roles text[])
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select exists (
     select 1 from public.tournament_memberships membership
@@ -339,7 +414,9 @@ alter table public.sponsors enable row level security;
 alter table public.announcements enable row level security;
 
 create policy tournaments_public_read on public.tournaments for select to anon, authenticated using (is_published);
-create policy tournaments_staff_write on public.tournaments for all to authenticated using (public.is_tournament_staff(id)) with check (public.is_tournament_staff(id));
+create policy tournaments_director_update on public.tournaments for update to authenticated
+  using (public.is_tournament_staff(id, array['director']))
+  with check (public.is_tournament_staff(id, array['director']));
 create policy memberships_self_or_director_read on public.tournament_memberships for select to authenticated using (profile_id = auth.uid() or public.is_tournament_staff(tournament_id, array['director']));
 create policy memberships_director_write on public.tournament_memberships for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
 
@@ -349,25 +426,39 @@ create policy stages_public_read on public.stages for select to anon, authentica
 create policy groups_public_read on public.groups for select to anon, authenticated using (exists (select 1 from public.tournaments where id = tournament_id and is_published));
 create policy teams_public_read on public.teams for select to anon, authenticated using (is_published and exists (select 1 from public.tournaments where id = tournament_id and is_published));
 create policy players_public_read on public.players for select to anon, authenticated using (is_published and exists (select 1 from public.tournaments where id = tournament_id and is_published));
-create policy rosters_public_read on public.team_roster_entries for select to anon, authenticated using (status = 'approved' and exists (select 1 from public.tournaments where id = tournament_id and is_published));
-create policy group_memberships_public_read on public.group_memberships for select to anon, authenticated using (exists (select 1 from public.tournaments where id = tournament_id and is_published));
+create policy rosters_public_read on public.team_roster_entries for select to anon, authenticated using (
+  status = 'approved'
+  and exists (select 1 from public.tournaments where id = tournament_id and is_published)
+  and exists (select 1 from public.teams where id = team_id and tournament_id = team_roster_entries.tournament_id and is_published)
+  and exists (select 1 from public.players where id = player_id and tournament_id = team_roster_entries.tournament_id and is_published)
+);
+create policy group_memberships_public_read on public.group_memberships for select to anon, authenticated using (
+  exists (select 1 from public.tournaments where id = tournament_id and is_published)
+  and exists (select 1 from public.teams where id = team_id and tournament_id = group_memberships.tournament_id and is_published)
+);
 create policy matches_public_read on public.matches for select to anon, authenticated using (is_published and exists (select 1 from public.tournaments where id = tournament_id and is_published));
-create policy match_participants_public_read on public.match_participants for select to anon, authenticated using (exists (select 1 from public.matches where id = match_id and is_published));
-create policy standings_public_read on public.standings for select to anon, authenticated using (exists (select 1 from public.tournaments where id = tournament_id and is_published));
+create policy match_participants_public_read on public.match_participants for select to anon, authenticated using (
+  exists (select 1 from public.matches where id = match_id and tournament_id = match_participants.tournament_id and is_published)
+  and exists (select 1 from public.teams where id = team_id and tournament_id = match_participants.tournament_id and is_published)
+);
+create policy standings_public_read on public.standings for select to anon, authenticated using (
+  exists (select 1 from public.tournaments where id = tournament_id and is_published)
+  and exists (select 1 from public.teams where id = team_id and tournament_id = standings.tournament_id and is_published)
+);
 create policy sponsors_public_read on public.sponsors for select to anon, authenticated using (is_active and (active_from is null or active_from <= now()) and (active_until is null or active_until > now()) and exists (select 1 from public.tournaments where id = tournament_id and is_published));
 create policy announcements_public_read on public.announcements for select to anon, authenticated using (is_published and starts_at <= now() and (ends_at is null or ends_at > now()) and exists (select 1 from public.tournaments where id = tournament_id and is_published));
 
-create policy venues_staff_write on public.venues for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy courts_staff_write on public.courts for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy stages_staff_write on public.stages for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy groups_staff_write on public.groups for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy teams_staff_write on public.teams for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy players_staff_write on public.players for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy rosters_staff_write on public.team_roster_entries for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy group_memberships_staff_write on public.group_memberships for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy matches_staff_write on public.matches for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy match_participants_staff_write on public.match_participants for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
-create policy standings_staff_write on public.standings for all to authenticated using (public.is_tournament_staff(tournament_id)) with check (public.is_tournament_staff(tournament_id));
+create policy venues_director_write on public.venues for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy courts_director_write on public.courts for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy stages_director_write on public.stages for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy groups_director_write on public.groups for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy teams_content_write on public.teams for all to authenticated using (public.is_tournament_staff(tournament_id, array['director', 'content_editor'])) with check (public.is_tournament_staff(tournament_id, array['director', 'content_editor']));
+create policy players_content_write on public.players for all to authenticated using (public.is_tournament_staff(tournament_id, array['director', 'content_editor'])) with check (public.is_tournament_staff(tournament_id, array['director', 'content_editor']));
+create policy rosters_content_write on public.team_roster_entries for all to authenticated using (public.is_tournament_staff(tournament_id, array['director', 'content_editor'])) with check (public.is_tournament_staff(tournament_id, array['director', 'content_editor']));
+create policy group_memberships_director_write on public.group_memberships for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy matches_director_write on public.matches for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy match_participants_director_write on public.match_participants for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
+create policy standings_director_write on public.standings for all to authenticated using (public.is_tournament_staff(tournament_id, array['director'])) with check (public.is_tournament_staff(tournament_id, array['director']));
 create policy sponsors_staff_write on public.sponsors for all to authenticated using (public.is_tournament_staff(tournament_id, array['director', 'content_editor'])) with check (public.is_tournament_staff(tournament_id, array['director', 'content_editor']));
 create policy announcements_staff_write on public.announcements for all to authenticated using (public.is_tournament_staff(tournament_id, array['director', 'content_editor'])) with check (public.is_tournament_staff(tournament_id, array['director', 'content_editor']));
 
@@ -379,6 +470,9 @@ grant select, insert, update, delete on public.tournament_memberships to authent
 grant insert, update, delete on public.tournaments, public.venues, public.courts, public.stages, public.groups, public.teams,
   public.players, public.team_roster_entries, public.group_memberships, public.matches, public.match_participants,
   public.standings, public.sponsors, public.announcements to authenticated;
+
+alter table public.matches replica identity full;
+alter table public.match_participants replica identity full;
 
 do $$
 begin
