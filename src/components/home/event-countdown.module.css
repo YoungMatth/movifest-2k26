@@ -1,0 +1,60 @@
+.countdown {
+  position: relative;
+  z-index: 2;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.units {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.unit {
+  display: grid;
+  min-width: 0;
+  padding: 0.7rem 0.45rem 0.55rem;
+  border-right: 1px solid var(--ink);
+}
+
+.unit:last-child { border-right: 0; }
+
+.value {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 11vw, 3.7rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  margin-top: 0.4rem;
+  color: var(--gray-700);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

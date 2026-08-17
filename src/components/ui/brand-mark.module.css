@@ -1,0 +1,39 @@
+.mark {
+  display: inline-flex;
+  align-items: stretch;
+  height: 2rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transform: skew(-5deg);
+}
+
+.mark[data-inverse] {
+  color: var(--paper);
+}
+
+.mf,
+.year {
+  display: grid;
+  place-items: center;
+}
+
+.slashes {
+  display: grid;
+  place-items: center;
+  margin: 0 0.2rem;
+  color: var(--orange);
+  letter-spacing: -0.22em;
+}
+
+.year {
+  min-width: 1.75rem;
+  padding: 0 0.2rem;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 1.15rem;
+  transform: skew(5deg) rotate(-2deg);
+}

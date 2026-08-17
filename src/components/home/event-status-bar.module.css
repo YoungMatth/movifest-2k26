@@ -1,0 +1,134 @@
+.bar {
+  display: grid;
+  border-bottom: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bar a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "label score arrow"
+    "meta meta arrow";
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  min-height: 4.5rem;
+  padding: 0.65rem var(--page-pad);
+  border-bottom: 1px solid var(--muted-ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.bar a:last-child {
+  border-bottom: 0;
+}
+
+.bar a:hover {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.statusLabel,
+.nextLabel {
+  grid-area: label;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.statusLabel i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 4px rgba(223, 255, 50, 0.12);
+}
+
+.bar strong {
+  grid-area: score;
+  justify-self: end;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.bar a:hover strong {
+  color: var(--ink);
+}
+
+.bar strong span,
+.bar strong b,
+.bar strong em {
+  margin-inline: 0.12rem;
+  font-style: normal;
+}
+
+.bar strong b {
+  color: var(--orange);
+  font-size: 1.9rem;
+}
+
+.bar a:hover strong b {
+  color: var(--ink);
+}
+
+.bar strong em {
+  color: var(--muted-paper);
+  font-size: 0.9rem;
+}
+
+.itemMeta {
+  grid-area: meta;
+  color: var(--muted-paper);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bar a:hover .itemMeta {
+  color: var(--ink);
+}
+
+.bar svg {
+  grid-area: arrow;
+  width: 1.2rem;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bar a:first-child {
+    border-right: 1px solid var(--muted-ink);
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .bar a {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "label score meta arrow";
+    min-height: 3.75rem;
+    padding-block: 0;
+  }
+
+  .bar strong {
+    justify-self: start;
+  }
+
+  .itemMeta {
+    justify-self: end;
+  }
+}

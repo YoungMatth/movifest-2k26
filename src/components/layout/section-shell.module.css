@@ -1,0 +1,235 @@
+.shell {
+  background: var(--paper);
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(47rem, calc(100svh - var(--header-height)));
+  overflow: hidden;
+  padding: 0 var(--page-pad) clamp(3rem, 9vw, 7rem);
+  background: var(--orange);
+}
+
+.grid {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(16, 16, 16, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 16, 16, 0.1) 1px, transparent 1px);
+  background-size: clamp(2.5rem, 7vw, 5rem) clamp(2.5rem, 7vw, 5rem);
+}
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(4rem, 12vw, 8rem);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kicker span {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--ink);
+  background: var(--lime);
+}
+
+.copy h1 {
+  max-width: 100%;
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 18vw, 16rem);
+  font-weight: 900;
+  line-height: 0.66;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 38ch;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.primaryAction {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.secondaryAction {
+  background: transparent;
+}
+
+.primaryAction svg,
+.secondaryAction svg {
+  width: 1.1rem;
+}
+
+.marker {
+  position: absolute;
+  right: -4rem;
+  bottom: -4rem;
+  display: grid;
+  width: clamp(13rem, 32vw, 30rem);
+  height: clamp(13rem, 32vw, 30rem);
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 50%;
+  color: var(--ink);
+  opacity: 0.42;
+}
+
+.marker svg {
+  width: 28%;
+}
+
+.marker span {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 13vw, 10rem);
+  font-weight: 900;
+}
+
+.handoff {
+  display: grid;
+  gap: 2rem;
+  padding: var(--section-space) var(--page-pad);
+  border-bottom: 2px solid var(--ink);
+}
+
+.handoffIndex {
+  display: inline-block;
+  padding: 0.2rem 0.4rem;
+  background: var(--orange);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.handoff h2 {
+  max-width: 14ch;
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.handoff > p {
+  max-width: 45ch;
+  color: var(--gray-700);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.directory {
+  display: grid;
+  padding: 0 var(--page-pad) var(--section-space);
+}
+
+.directory a {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.5rem;
+  border-bottom: 1px solid var(--ink);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.directory a:first-child {
+  border-top: 1px solid var(--ink);
+}
+
+.directory a:hover,
+.directory a[aria-current="page"] {
+  background: var(--orange);
+}
+
+.directory a > span {
+  padding-left: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.directory strong {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  text-transform: uppercase;
+}
+
+.directory svg {
+  width: 1.1rem;
+  margin-right: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .handoff {
+    grid-template-columns: 1.25fr 0.75fr;
+    align-items: end;
+  }
+
+  .directory {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .directory a:nth-child(2) {
+    border-top: 1px solid var(--ink);
+  }
+
+  .directory a:nth-child(odd) {
+    border-right: 1px solid var(--ink);
+  }
+}

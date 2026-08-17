@@ -1,0 +1,28 @@
+.loading {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: calc(100svh - var(--header-height));
+  padding: 1rem var(--page-pad) 2rem;
+  background: var(--orange);
+}
+
+.loadingTop { display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 0.6rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.loadingWord { align-self: center; font-family: var(--font-display); font-size: clamp(6rem, 26vw, 16rem); font-weight: 900; line-height: 0.65; letter-spacing: -0.06em; }
+.loadingBar { height: 0.75rem; border: 2px solid var(--ink); }
+.loadingBar span { display: block; width: 35%; height: 100%; background: var(--ink); animation: load 1.2s var(--ease-out) infinite alternate; }
+.loading > p { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.05em; line-height: 1.5; text-transform: uppercase; }
+
+.errorState { display: grid; gap: 2rem; align-items: center; min-height: calc(100svh - var(--header-height)); padding: var(--section-space) var(--page-pad); background: var(--ink); color: var(--paper); }
+.stateCode { color: var(--orange); font-family: var(--font-display); font-size: clamp(7rem, 30vw, 18rem); font-weight: 900; line-height: 0.62; letter-spacing: -0.06em; }
+.stateKicker { color: var(--lime) !important; font-family: var(--font-mono); font-size: 0.72rem !important; letter-spacing: 0.1em; text-transform: uppercase; }
+.errorState h1 { max-width: 9ch; margin-top: 1rem; font-family: var(--font-display); font-size: clamp(3.5rem, 12vw, 7rem); font-weight: 900; line-height: 0.76; letter-spacing: -0.04em; text-transform: uppercase; }
+.errorState p { max-width: 40ch; margin-top: 1.5rem; color: var(--muted-paper); font-size: 0.9rem; line-height: 1.7; }
+.errorState button, .errorState a { display: inline-flex; min-height: 3rem; align-items: center; margin-top: 1.5rem; padding: 0 1rem; border: 2px solid var(--orange); background: var(--orange); color: var(--ink); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+@keyframes load { from { transform: translateX(0); } to { transform: translateX(180%); } }
+
+@media (min-width: 768px) {
+  .errorState { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) { .loadingBar span { animation: none; } }
