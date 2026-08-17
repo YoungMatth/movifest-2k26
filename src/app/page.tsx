@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { EventCountdown } from "@/components/home/event-countdown";
-import { EventStatusBar } from "@/components/home/event-status-bar";
 import { MatchRail } from "@/components/home/match-rail";
 import { TournamentDirectory } from "@/components/home/tournament-directory";
 import { LiveGameEmpty } from "@/components/live/live-game";
-import { RealtimeLiveGame } from "@/components/live/realtime-match";
+import { RealtimeEventStatusBar, RealtimeLiveGame } from "@/components/live/realtime-match";
 import { GroupStandings } from "@/components/standings/group-standings";
 import { ArrowRightIcon, ArrowUpRightIcon, BallIcon } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -26,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <main id="main-content">
-      <EventStatusBar courts={data.courts} liveMatch={featuredMatch} nextMatch={nextMatch} teams={data.teams} />
+      <RealtimeEventStatusBar courts={data.courts} initialLiveMatch={featuredMatch} nextMatch={nextMatch} teams={data.teams} />
 
       <section className={styles.hero} id="top" aria-labelledby="hero-title">
         <div className={styles.heroGrid} aria-hidden="true" />
@@ -75,7 +74,7 @@ export default async function HomePage() {
           kicker="Dal campo"
           title="Adesso live"
           inverse
-          action={<span className={styles.signal}><i /> Signal on</span>}
+          action={<span className={styles.signal}><i /> Feed ufficiale</span>}
         />
         <div className={styles.liveFrame}>
           {featuredMatch ? <RealtimeLiveGame courts={data.courts} initialMatch={featuredMatch} teams={data.teams} updatedAt={data.updatedAt} /> : <LiveGameEmpty />}

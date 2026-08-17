@@ -25,7 +25,7 @@ export default async function LivePage() {
 
   return (
     <main className={styles.page} id="main-content">
-      <PageHero index="01" intro="Il campo, senza rumore intorno. Punteggio, clock, falli e possesso dalla fonte ufficiale." kicker="Broadcast center" signal={liveMatches.length > 0 ? `${liveMatches.length} court live` : "In attesa"} title="Live" />
+      <PageHero index="01" intro="Il campo, senza rumore intorno. Punteggio, clock, falli e possesso dalla fonte ufficiale." kicker="Broadcast center" signal="Feed ufficiale" title="Live" />
 
       <section className={styles.darkSection} aria-labelledby="live-now-title">
         <div className={styles.sectionIntro}>

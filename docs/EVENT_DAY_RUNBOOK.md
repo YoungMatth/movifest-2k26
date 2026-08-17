@@ -65,7 +65,8 @@ Use `director` only for the smallest necessary group. To revoke access immediate
 These are release blockers even though Docker is intentionally unavailable on the current machine:
 
 - Run `pnpm exec supabase test db --linked supabase/tests/database` from Docker-enabled CI or a Docker-capable workstation. All rollback-only pgTAP suites, including the 48-case scoring suite, must pass.
-- Configure named staging operator/director accounts and complete the two-device recovery drill above against hosted staging.
+- Repeat the documented recovery drill on the actual staff phones and venue network. The automated named-account hosted rehearsal passed 52/52 checks on August 18, 2026; physical-device behavior remains a launch gate.
 - Take and verify a database backup; rehearse restoration; confirm Vercel and Supabase observability/alert contacts.
 - Freeze production migrations and operator membership changes after the final rehearsal unless the event director approves them.
 
+The complete non-developer staging procedure, expected result after every action, safe reset, concurrency drill, and recovery checklist live in `docs/STAGING_REHEARSAL.md`.

@@ -29,11 +29,17 @@ export interface MatchStateSubscription {
   unsubscribe: () => ReturnType<SupabaseClient<Database>["removeChannel"]>;
 }
 
+let publicBrowserClient: SupabaseClient<Database> | undefined;
+
 export function createPublicSupabaseBrowserClient(): SupabaseClient<Database> {
+  if (publicBrowserClient) return publicBrowserClient;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!url || !publishableKey) throw new Error("Public Supabase configuration is unavailable.");
-  return createClient<Database>(url, publishableKey);
+  publicBrowserClient = createClient<Database>(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return publicBrowserClient;
 }
 
 export function subscribeToTournamentMatchState({

@@ -1,4 +1,5 @@
 import type { Match, MatchStatus } from "@/lib/domain/tournament";
+import type { AuditStateDto } from "@/lib/scoring/audit";
 
 export const MATCH_COMMANDS = [
   "start", "add_points", "add_foul", "remove_foul", "pause", "resume",
@@ -27,6 +28,8 @@ export interface AuditEventDto {
   reversible: boolean;
   reversesEventId?: string;
   createdAt: string;
+  before?: AuditStateDto;
+  after?: AuditStateDto;
 }
 
 export interface MatchCommandResponse {

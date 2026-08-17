@@ -3,6 +3,7 @@ import { getStaffSession } from "@/lib/auth/staff";
 import { getMatchAudit } from "@/lib/data/admin-data";
 import { getTournamentRepository } from "@/lib/data";
 import { parseMatchCommandInput } from "@/lib/scoring/commands";
+import { isRevisionConflict } from "@/lib/scoring/errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -11,15 +12,39 @@ async function currentMatch(id: string) {
   return getTournamentRepository().getMatchById(id);
 }
 
-export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+async function authorizedMatch(id: string) {
   const session = await getStaffSession();
-  if (!session) return NextResponse.json({ error: "Sessione non valida o ruolo non autorizzato." }, { status: 401 });
-
-  const { id } = await context.params;
-  const initialMatch = await currentMatch(id);
-  if (!initialMatch || initialMatch.tournamentId !== session.tournamentId) {
-    return NextResponse.json({ error: "Partita non assegnata a questo torneo." }, { status: 404 });
+  if (!session) return { error: NextResponse.json({ error: "Sessione non valida o ruolo non autorizzato." }, { status: 401 }) };
+  const match = await currentMatch(id);
+  if (!match || match.tournamentId !== session.tournamentId) {
+    return { error: NextResponse.json({ error: "Partita non assegnata a questo torneo." }, { status: 404 }) };
   }
+  return { session, match };
+}
+
+async function currentMatchWithAudit(id: string, session: Awaited<ReturnType<typeof getStaffSession>>) {
+  if (!session) throw new Error("An authorized staff session is required.");
+  const match = await currentMatch(id);
+  const audits = await getMatchAudit(id, session);
+  return { match, audits: match ? audits.filter((event) => event.revision <= match.version) : [] };
+}
+
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const authorization = await authorizedMatch(id);
+  if ("error" in authorization) return authorization.error;
+  const audits = await getMatchAudit(id, authorization.session);
+  return NextResponse.json(
+    { match: authorization.match, audits: audits.filter((event) => event.revision <= authorization.match.version) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const authorization = await authorizedMatch(id);
+  if ("error" in authorization) return authorization.error;
+  const { session } = authorization;
 
   let body: unknown;
   try {
@@ -43,18 +68,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   });
 
   if (error) {
-    const match = await currentMatch(id);
-    const isConflict = error.code === "40001" || error.message.includes("REVISION_CONFLICT");
+    const { match, audits } = await currentMatchWithAudit(id, session);
+    const conflict = isRevisionConflict(error);
     const forbidden = error.code === "42501";
     return NextResponse.json(
-      { error: error.message.replace(/^[A-Z_]+:\s*/, ""), match },
-      { status: isConflict ? 409 : forbidden ? 403 : 422 },
+      { error: error.message.replace(/^[A-Z_]+:\s*/, ""), match, audits },
+      { status: conflict ? 409 : forbidden ? 403 : 422 },
     );
   }
 
-  const [match, audits] = await Promise.all([currentMatch(id), getMatchAudit(id, session)]);
+  const { match, audits } = await currentMatchWithAudit(id, session);
   if (!match) return NextResponse.json({ error: "Stato autorevole non disponibile dopo il comando." }, { status: 500 });
   const replayed = Boolean(data && typeof data === "object" && !Array.isArray(data) && data.replayed === true);
   return NextResponse.json({ match, audits, replayed }, { headers: { "Cache-Control": "no-store" } });
 }
-

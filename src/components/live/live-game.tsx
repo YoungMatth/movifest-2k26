@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { MatchClock } from "@/components/tournament/match-clock";
 import { ArrowRightIcon, BallIcon } from "@/components/ui/icons";
-import { findCourt, findTeam, getParticipant, type Court, type Match, type Team } from "@/lib/domain/tournament";
+import { findCourt, findTeam, getParticipant, isLiveMatchStatus, type Court, type Match, type Team } from "@/lib/domain/tournament";
 import { formatEventSyncTime } from "@/lib/config/event";
+import { matchStatusLabel } from "@/lib/domain/rules";
 import styles from "./live-game.module.css";
 
 interface LiveGameProps {
@@ -19,12 +20,16 @@ export function LiveGame({ match, teams, courts, updatedAt }: LiveGameProps) {
   const away = findTeam(teams, awayParticipant.teamId);
   const court = findCourt(courts, match.courtId);
   const updatedTime = formatEventSyncTime(updatedAt);
+  const isActive = isLiveMatchStatus(match.status);
+  const stateLabel = matchStatusLabel(match.status);
+  const possession = match.possessionTeamId === home.id ? home.shortName : match.possessionTeamId === away.id ? away.shortName : "—";
+  const accessibleState = match.status === "finished" ? "Risultato finale" : isActive ? "Partita live" : "Partita";
 
   return (
-    <article className={styles.board} aria-label={`Partita live: ${home.name} ${homeParticipant.score}, ${away.name} ${awayParticipant.score}`}>
+    <article className={styles.board} data-status={match.status} aria-label={`${accessibleState}: ${home.name} ${homeParticipant.score}, ${away.name} ${awayParticipant.score}`}>
       <div className={styles.topline}>
-        <div className={styles.liveFlag}>
-          <span className={styles.pulse} /> Live
+        <div className={styles.liveFlag} data-active={isActive}>
+          <span className={styles.pulse} /> {stateLabel}
         </div>
         <span>{match.roundLabel}</span>
         <span>{court.name}</span>
@@ -69,7 +74,7 @@ export function LiveGame({ match, teams, courts, updatedAt }: LiveGameProps) {
       <div className={styles.bottomline}>
         <div className={styles.possession}>
           <span className={styles.ballDot} />
-          Possesso {match.possessionTeamId === home.id ? home.shortName : away.shortName}
+          Possesso {possession}
         </div>
         <p><span>Ultima azione</span> {match.lastPlay ?? "In attesa di aggiornamenti"}</p>
         <span className={styles.sync}>Sync {updatedTime}</span>

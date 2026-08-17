@@ -56,13 +56,14 @@ export function Scorekeeper({
 
   const refresh = useCallback(async (announce = false) => {
     try {
-      const response = await fetch(`/api/matches/${match.id}`, { cache: "no-store" });
+      const response = await fetch(`/api/admin/matches/${match.id}/commands`, { cache: "no-store" });
       if (!response.ok) throw new Error("refresh failed");
-      const payload = await response.json() as { match: Match };
+      const payload = await response.json() as { match: Match; audits: AuditEventDto[] };
       setMatch((current) => {
         if (payload.match.version > current.version + 1) setMessage("Aggiornamenti intermedi recuperati dalla fonte ufficiale.");
         return payload.match;
       });
+      setAudits(payload.audits);
       setConnection("connected");
       if (announce) setMessage("Stato sincronizzato.");
     } catch {
@@ -128,11 +129,12 @@ export function Scorekeeper({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       });
-      const payload = await response.json() as Partial<MatchCommandResponse> & { error?: string; match?: Match };
+      const payload = await response.json() as Partial<MatchCommandResponse> & { error?: string; match?: Match; audits?: AuditEventDto[] };
       if (response.status === 409) {
         if (payload.match) setMatch(payload.match);
+        if (payload.audits) setAudits(payload.audits);
         setConnection("conflict");
-        setMessage("Conflitto: un altro dispositivo ha aggiornato il match. Stato ricaricato; verifica prima di riprovare.");
+        setMessage("Conflitto: un altro dispositivo ha aggiornato il match. Score, revisione e audit ufficiali sono stati ricaricati; verifica prima di continuare.");
         return;
       }
       if (!response.ok || !payload.match || !payload.audits) {
@@ -232,7 +234,19 @@ export function Scorekeeper({
 
       <section className={styles.auditPanel} aria-labelledby="audit-title">
         <div><span>AUDIT / APPEND ONLY</span><h2 id="audit-title">Court tape.</h2></div>
-        {audits.length ? <ol>{audits.map((event) => <li key={event.id}><b>R{event.revision}</b><strong>{auditLabels[event.action] ?? event.action}</strong><time>{eventTime(event.createdAt)}</time><small>actor · {event.actorId.slice(0, 8)}</small>{event.reason ? <p>{event.reason}</p> : null}</li>)}</ol> : <p className={styles.auditEmpty}>Nessuna azione ancora registrata per questo match.</p>}
+        {audits.length ? <ol>{audits.map((event) => {
+          const scoreChanged = event.before && event.after && (event.before.homeScore !== event.after.homeScore || event.before.awayScore !== event.after.awayScore);
+          const foulsChanged = event.before && event.after && (event.before.homeFouls !== event.after.homeFouls || event.before.awayFouls !== event.after.awayFouls);
+          const statusChanged = event.before && event.after && event.before.status !== event.after.status;
+          return <li key={event.id}>
+            <b>R{event.revision}</b><strong>{auditLabels[event.action] ?? event.action}</strong><time>{eventTime(event.createdAt)}</time>
+            <small>actor · {event.actorId.slice(0, 8)}{event.reversesEventId ? ` · undo ${event.reversesEventId.slice(0, 8)}` : ""}</small>
+            {scoreChanged ? <p><b>Score</b> {event.before?.homeScore}–{event.before?.awayScore} → {event.after?.homeScore}–{event.after?.awayScore}</p> : null}
+            {foulsChanged ? <p><b>Falli</b> {event.before?.homeFouls}–{event.before?.awayFouls} → {event.after?.homeFouls}–{event.after?.awayFouls}</p> : null}
+            {statusChanged ? <p><b>Stato</b> {event.before?.status} → {event.after?.status}</p> : null}
+            {event.reason ? <p><b>Nota</b> {event.reason}</p> : null}
+          </li>;
+        })}</ol> : <p className={styles.auditEmpty}>Nessuna azione ancora registrata per questo match.</p>}
       </section>
     </section>
   );

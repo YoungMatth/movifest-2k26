@@ -1,4 +1,4 @@
-# Supabase Database Design — M2B
+# Supabase Database Design — M2C
 
 ## Executable schema
 
@@ -8,7 +8,10 @@
 - `supabase/migrations/202608170004_m2b_transactional_standings.sql` refreshes persisted group standings in the same transaction as official final/correction changes.
 - `supabase/migrations/202608170005_m2b_standings_grant_hardening.sql` removes direct standings writes so snapshots can change only through trusted database logic.
 - `supabase/migrations/202608170006_m2b_standings_tiebreak_alignment.sql` aligns persisted ranks with the domain tie-break order.
+- `supabase/migrations/202608180001_m2c_non_retryable_revision_conflicts.sql` changes expected stale revisions from retryable database SQLSTATE `40001` to the explicit PostgREST application conflict `PT409`.
 - `supabase/seed.sql` and `supabase/seeds/` contain development/staging content only. They are never production migrations.
+
+The dedicated hosted rehearsal fixture is match `00000000-0000-4000-8000-000000007006`, labeled `STAGING REHEARSAL · NOT A REAL RESULT`. Its guarded reset seed verifies the expected tournament before deleting only that match's audit/receipt rows and restoring its score, clock, state, and revision.
 
 ## Conventions
 
@@ -39,7 +42,7 @@
 
 1. requires an authenticated actor and active `scorekeeper`/`director` tournament membership;
 2. locks the match row and returns an existing receipt only when the same actor and exact input reuse a key;
-3. rejects stale expected revisions before mutation;
+3. rejects stale expected revisions before mutation with non-retryable `PT409 / REVISION_CONFLICT` semantics;
 4. materializes elapsed continuous-clock time from server timestamps without per-second writes;
 5. validates role, participant, state transition, first-to-21/regulation/overtime completion, undo safety, and director reason;
 6. updates match/participant state, advances the version once, refreshes standings when official results change, inserts receipt/audit rows, and returns the committed state in one transaction.

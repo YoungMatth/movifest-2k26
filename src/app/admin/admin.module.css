@@ -121,7 +121,8 @@
 .auditPanel li b { color: var(--orange); }
 .auditPanel li strong { font-family: var(--font-display); font-size: 1.15rem; text-transform: uppercase; }
 .auditPanel li small, .auditPanel li p { grid-column: 2 / -1; color: var(--muted-paper); }
-.auditPanel li p { font-size: .8rem; }
+.auditPanel li p { font-size: .8rem; line-height: 1.45; }
+.auditPanel li p b { margin-right: .35rem; color: var(--paper); font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; }
 .auditEmpty { padding: 1rem; border-left: 5px solid var(--orange); color: var(--muted-paper); }
 
 @media (min-width: 768px) {

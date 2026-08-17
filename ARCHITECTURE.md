@@ -69,6 +69,10 @@ The database never receives timer ticks. It persists match status, duration, rem
 
 The Realtime publication contains `matches`, `match_participants`, and `announcements`; match tables use full replica identity. Public homepage, Live, Match Center, and scorekeeper subscriptions are filtered to the relevant match. Notifications are invalidation signals rather than final state: the client refetches after every event, successful resubscription, browser visibility return, online recovery, or revision gap. Effects always remove their channel and listeners. The clock still derives locally between committed anchors.
 
+Public Realtime uses a dedicated non-persistent publishable-key client so a staff login in the same browser cannot silently turn the spectator feed into an authenticated subscription. The operator client remains cookie-aware. Operator recovery refetches match state and the authorized audit DTO together; a conflict response returns the same coupled snapshot.
+
+On the public Match Center, every state-dependent label belongs to the same client recovery boundary: hero signal/copy, score surface, connection badge, and winner update from one authoritative match snapshot. Static server framing cannot continue to say `READY` after the score surface has reached `FINAL`.
+
 ## Authorization boundary
 
 RLS and explicit grants—not frontend routes—authorize access.
@@ -79,6 +83,7 @@ RLS and explicit grants—not frontend routes—authorize access.
 - Content editors may manage team/player/roster content plus sponsors and announcements.
 - Scorekeepers and directors have no direct `matches` or `match_participants` mutation grant. The authenticated Route Handler rechecks a verified session and tournament membership, validates untrusted JSON, and calls `execute_match_command` with the user's own Supabase session.
 - The `SECURITY DEFINER` RPC repeats authorization, locks the match, checks `expected_revision`, deduplicates by UUID command key, applies one transition, advances one revision, appends audit/receipt rows, and commits or rolls back as a unit.
+- Expected revision mismatches raise PostgREST application code `PT409` with the `REVISION_CONFLICT` marker. They must not use PostgreSQL serialization code `40001`, because hosted infrastructure may retry that SQLSTATE instead of returning the conflict promptly.
 - Directors use the same boundary for reasoned score, foul, and state corrections. Actor identity always comes from `auth.uid()`; the request has no actor field.
 
 ## Admin routes
@@ -87,6 +92,8 @@ RLS and explicit grants—not frontend routes—authorize access.
 - `/admin` — assignment/operational overview
 - `/admin/matches` — published match queue with status and revision
 - `/admin/matches/[id]` — mobile-first scorekeeper, connection/conflict states, director tools, and recent append-only audit
+
+The authorized match command Route Handler supports a no-store `GET` for coupled score/revision/audit recovery and `POST` for one validated command. The public match endpoint never returns audit data.
 
 `src/proxy.ts` refreshes Auth cookies for admin requests, but it is not an authorization boundary. Every page data loader and command Route Handler independently verifies claims and active membership.
 
@@ -98,3 +105,4 @@ RLS and explicit grants—not frontend routes—authorize access.
 - `pnpm test:staging` exercises hosted public reads plus anonymous RPC/table/function denials.
 - pgTAP suites cover authenticated roles, transactional scoring, two-device revision conflicts, idempotency, audit immutability, finalization/standings, and integrity inside rolled-back transactions. The CLI runner requires Docker Desktop and is a documented pre-production gate.
 - Production builds query the configured staging repository and generate every public match/team path.
+- `pnpm test:rehearsal` uses two independent named Auth clients plus an anonymous Realtime client to validate hosted roles, conflicts, retries, recovery, corrections, audit, overtime, finalization, and standings without a secret/service-role key.

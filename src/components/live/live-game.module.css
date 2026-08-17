@@ -42,6 +42,9 @@
   font-weight: 900;
 }
 
+.liveFlag[data-active="false"] { background: var(--paper); }
+.liveFlag[data-active="false"] .pulse { animation: none; }
+
 .pulse {
   width: 0.45rem;
   height: 0.45rem;

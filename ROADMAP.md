@@ -38,6 +38,16 @@ Exit: the real staging database is the validated public source; M2B can add trus
 
 Implemented exit: staging schema, hosted anonymous security checks, public Realtime recovery, scorekeeper UI, and 45 local tests are complete. Before production, execute the preserved 48-case authenticated pgTAP scoring suite from Docker-enabled CI/workstation and complete the named-account two-device rehearsal in `docs/EVENT_DAY_RUNBOOK.md`.
 
+## M2C — Live rehearsal and hardening (complete; pre-production gates remain)
+
+- Named Director and Scorekeeper staging onboarding through the existing Auth + tournament-membership boundary
+- Hosted two-session scoring, conflict, idempotency, recovery, correction, audit, overtime, finalization, and standings rehearsal
+- Anonymous public Realtime isolation, coupled operator score/audit recovery, terminal-state wording, guarded rehearsal reset, and non-developer guide
+- Non-retryable `PT409` revision conflicts after hosted infrastructure exposed SQLSTATE `40001` retry timeouts
+- Realtime-owned Match Center framing so hero state, final score, connection badge, and winner never disagree
+
+Exit: 52/52 hosted rehearsal checks passed through final revision 19; responsive public QA passed at every target width. Evidence and the manual physical-device drill are recorded in `docs/STAGING_REHEARSAL.md`. Docker-only pgTAP, physical staff-device rehearsal, and backup/restore remain explicit pre-production gates.
+
 ## M3 — Tournament automation
 
 - Confirmed qualification policy, official standing snapshots, bracket seeding/progression, override audit
@@ -56,4 +66,4 @@ Implemented exit: staging schema, hosted anonymous security checks, public Realt
 
 ## Immediate recommendation
 
-Complete the documented M2B pre-production gates, then plan **M3 tournament automation** as a separate milestone. Do not begin predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode until the scoring rehearsal and Docker/CI pgTAP suite are green.
+Complete the remaining pre-production gates in Docker-enabled CI and on physical staff devices, then plan **M3 tournament automation** as a separate milestone. Do not begin predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode until the Docker/CI pgTAP suite is green.
