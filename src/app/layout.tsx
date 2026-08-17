@@ -3,8 +3,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
 import "@fontsource/barlow-condensed/900.css";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -40,11 +39,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="it">
       <body>
         <a className="skip-link" href="#main-content">Vai al contenuto</a>
-        <SiteHeader />
+        <SiteChrome position="header" />
         {children}
-        <SiteFooter />
+        <SiteChrome position="footer" />
       </body>
     </html>
   );
 }
-

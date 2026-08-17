@@ -66,7 +66,7 @@ if (!tournament) {
   );
 
   const [{ data: match }, { data: participant }, { data: team }, { data: player }, { data: sponsor }] = await Promise.all([
-    client.from("matches").select("id,round_label").eq("tournament_id", tournament.id).limit(1).maybeSingle(),
+    client.from("matches").select("id,round_label,version").eq("tournament_id", tournament.id).limit(1).maybeSingle(),
     client.from("match_participants").select("id,score").eq("tournament_id", tournament.id).limit(1).maybeSingle(),
     client.from("teams").select("id,city").eq("tournament_id", tournament.id).limit(1).maybeSingle(),
     client.from("players").select("id,city").eq("tournament_id", tournament.id).limit(1).maybeSingle(),
@@ -91,6 +91,25 @@ if (!tournament) {
 
   const { error: membershipError } = await client.from("tournament_memberships").select("id").limit(1);
   record("staff membership data is not anonymous", Boolean(membershipError), membershipError ? "denied" : "unexpectedly readable");
+
+  const { error: auditError } = await client.from("match_audit_events").select("id").limit(1);
+  record("scoring audit is not anonymous", Boolean(auditError), auditError ? "denied" : "unexpectedly readable");
+
+  const { error: receiptError } = await client.from("match_command_receipts").select("idempotency_key").limit(1);
+  record("idempotency receipts are server-internal", Boolean(receiptError), receiptError ? "denied" : "unexpectedly readable");
+
+  const { error: commandError } = await client.rpc("execute_match_command", {
+    p_match_id: match?.id ?? "00000000-0000-0000-0000-000000000000",
+    p_command_type: "add_points",
+    p_expected_revision: match?.version ?? 1,
+    p_idempotency_key: crypto.randomUUID(),
+  });
+  record("anonymous scoring RPC is denied", Boolean(commandError), commandError ? "denied" : "unexpectedly callable");
+
+  const { error: internalStateError } = await client.rpc("match_scoring_state", {
+    target_match_id: match?.id ?? "00000000-0000-0000-0000-000000000000",
+  });
+  record("internal scoring-state function is denied", Boolean(internalStateError), internalStateError ? "denied" : "unexpectedly callable");
 
   console.table(results);
   if (results.some((result) => !result.passed)) process.exitCode = 1;

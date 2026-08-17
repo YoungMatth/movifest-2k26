@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BroadcastMatch } from "@/components/tournament/broadcast-match";
+import { RealtimeBroadcastMatch } from "@/components/live/realtime-match";
 import { MatchCard } from "@/components/tournament/match-card";
 import { PageHero } from "@/components/tournament/page-hero";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -38,7 +38,7 @@ export default async function LivePage() {
 
         {liveMatches.length > 0 ? (
           <div className={styles.liveStack}>
-            {liveMatches.map((match) => <BroadcastMatch courts={snapshot.courts} groups={snapshot.groups} key={match.id} match={match} showDetailLink teams={snapshot.teams} />)}
+            {liveMatches.map((match) => <RealtimeBroadcastMatch courts={snapshot.courts} groups={snapshot.groups} initialMatch={match} key={match.id} showDetailLink teams={snapshot.teams} />)}
           </div>
         ) : (
           <div className={styles.emptyState} role="status">

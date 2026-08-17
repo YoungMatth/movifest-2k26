@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BroadcastMatch } from "@/components/tournament/broadcast-match";
+import { RealtimeBroadcastMatch } from "@/components/live/realtime-match";
 import { MatchCard } from "@/components/tournament/match-card";
 import { PageHero } from "@/components/tournament/page-hero";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -56,7 +56,7 @@ export default async function MatchCenterPage({ params }: MatchPageProps) {
       <PageHero backHref="/matches" backLabel="Tutti i match" index="02" intro={intro} kicker={`${home.shortName} / ${away.shortName}`} signal={matchStatusLabel(match.status)} title={`${home.shortName} vs ${away.shortName}`} />
 
       <section className={styles.darkSection} aria-label="Match center">
-        <BroadcastMatch courts={snapshot.courts} groups={snapshot.groups} match={match} teams={snapshot.teams} />
+        <RealtimeBroadcastMatch courts={snapshot.courts} groups={snapshot.groups} initialMatch={match} teams={snapshot.teams} />
       </section>
 
       <section className={styles.paperSection} aria-labelledby="match-context-title">

@@ -3,7 +3,8 @@ import { EventCountdown } from "@/components/home/event-countdown";
 import { EventStatusBar } from "@/components/home/event-status-bar";
 import { MatchRail } from "@/components/home/match-rail";
 import { TournamentDirectory } from "@/components/home/tournament-directory";
-import { LiveGame, LiveGameEmpty } from "@/components/live/live-game";
+import { LiveGameEmpty } from "@/components/live/live-game";
+import { RealtimeLiveGame } from "@/components/live/realtime-match";
 import { GroupStandings } from "@/components/standings/group-standings";
 import { ArrowRightIcon, ArrowUpRightIcon, BallIcon } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -77,7 +78,7 @@ export default async function HomePage() {
           action={<span className={styles.signal}><i /> Signal on</span>}
         />
         <div className={styles.liveFrame}>
-          {featuredMatch ? <LiveGame courts={data.courts} match={featuredMatch} teams={data.teams} updatedAt={data.updatedAt} /> : <LiveGameEmpty />}
+          {featuredMatch ? <RealtimeLiveGame courts={data.courts} initialMatch={featuredMatch} teams={data.teams} updatedAt={data.updatedAt} /> : <LiveGameEmpty />}
         </div>
 
         <div className={styles.feedHeader}>

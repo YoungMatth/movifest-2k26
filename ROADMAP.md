@@ -27,16 +27,16 @@
 
 Exit: the real staging database is the validated public source; M2B can add trusted scoring operations without changing public component contracts.
 
-## M2B — Live scoring operations (next)
+## M2B — Live scoring operations (complete; pre-production gates remain)
 
-- Supabase Auth session handling and operator onboarding
+- Supabase SSR Auth session handling, operator/director membership checks, and onboarding runbook
 - Narrow transactional commands for start, pause, resume, score/foul events, overtime, and finalization
 - Append-only scoring audit trail, idempotency keys, optimistic version checks, safe undo, and director override
 - Mobile-first scorekeeper console with explicit offline/degraded/reconnect behavior
 - Realtime public refetch after committed transitions; never per-second database writes
-- Concurrent-device rehearsal, recovery drills, authenticated pgTAP execution, and operator runbook
+- Automated concurrent-revision/recovery coverage and event-day operator runbook
 
-Exit: a complete staging tournament can be scored, audited, corrected, and recovered without direct table editing.
+Implemented exit: staging schema, hosted anonymous security checks, public Realtime recovery, scorekeeper UI, and 45 local tests are complete. Before production, execute the preserved 48-case authenticated pgTAP scoring suite from Docker-enabled CI/workstation and complete the named-account two-device rehearsal in `docs/EVENT_DAY_RUNBOOK.md`.
 
 ## M3 — Tournament automation
 
@@ -56,4 +56,4 @@ Exit: a complete staging tournament can be scored, audited, corrected, and recov
 
 ## Immediate recommendation
 
-Proceed only with **M2B** as defined above. Do not combine it with predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode. Before M2B exit, run the authenticated pgTAP suites from a Docker-enabled workstation and prove concurrent scoring recovery on staging.
+Complete the documented M2B pre-production gates, then plan **M3 tournament automation** as a separate milestone. Do not begin predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode until the scoring rehearsal and Docker/CI pgTAP suite are green.

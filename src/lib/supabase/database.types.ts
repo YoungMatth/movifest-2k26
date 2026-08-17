@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.15"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       announcements: {
@@ -205,6 +230,156 @@ export type Database = {
           },
           {
             foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_audit_events: {
+        Row: {
+          action_type: string
+          actor_id: string
+          after_state: Json
+          before_state: Json
+          command_id: string
+          created_at: string
+          delta: Json
+          id: string
+          is_reversible: boolean
+          match_id: string
+          reason: string | null
+          reverses_event_id: string | null
+          revision: number
+          tournament_id: string
+        }
+        Insert: {
+          action_type: string
+          actor_id: string
+          after_state: Json
+          before_state: Json
+          command_id: string
+          created_at?: string
+          delta?: Json
+          id?: string
+          is_reversible?: boolean
+          match_id: string
+          reason?: string | null
+          reverses_event_id?: string | null
+          revision: number
+          tournament_id: string
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string
+          after_state?: Json
+          before_state?: Json
+          command_id?: string
+          created_at?: string
+          delta?: Json
+          id?: string
+          is_reversible?: boolean
+          match_id?: string
+          reason?: string | null
+          reverses_event_id?: string | null
+          revision?: number
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_audit_events_command_id_fkey"
+            columns: ["command_id"]
+            isOneToOne: true
+            referencedRelation: "match_command_receipts"
+            referencedColumns: ["idempotency_key"]
+          },
+          {
+            foreignKeyName: "match_audit_events_match_id_tournament_id_fkey"
+            columns: ["match_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "match_audit_events_reverses_event_id_fkey"
+            columns: ["reverses_event_id"]
+            isOneToOne: false
+            referencedRelation: "match_audit_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_audit_events_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_command_receipts: {
+        Row: {
+          actor_id: string
+          amount: number | null
+          command_type: string
+          created_at: string
+          expected_revision: number
+          idempotency_key: string
+          match_id: string
+          reason: string | null
+          result: Json
+          result_revision: number
+          target_status: string | null
+          team_id: string | null
+          tournament_id: string
+        }
+        Insert: {
+          actor_id: string
+          amount?: number | null
+          command_type: string
+          created_at?: string
+          expected_revision: number
+          idempotency_key: string
+          match_id: string
+          reason?: string | null
+          result: Json
+          result_revision: number
+          target_status?: string | null
+          team_id?: string | null
+          tournament_id: string
+        }
+        Update: {
+          actor_id?: string
+          amount?: number | null
+          command_type?: string
+          created_at?: string
+          expected_revision?: number
+          idempotency_key?: string
+          match_id?: string
+          reason?: string | null
+          result?: Json
+          result_revision?: number
+          target_status?: string | null
+          team_id?: string | null
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_command_receipts_match_id_tournament_id_fkey"
+            columns: ["match_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "match_command_receipts_team_id_tournament_id_fkey"
+            columns: ["team_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "match_command_receipts_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "tournaments"
@@ -874,9 +1049,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      execute_match_command: {
+        Args: {
+          p_amount?: number
+          p_command_type: string
+          p_expected_revision: number
+          p_idempotency_key: string
+          p_match_id: string
+          p_reason?: string
+          p_target_status?: string
+          p_team_id?: string
+        }
+        Returns: Json
+      }
       is_tournament_staff: {
         Args: { allowed_roles: string[]; target_tournament_id: string }
         Returns: boolean
+      }
+      match_scoring_state: { Args: { target_match_id: string }; Returns: Json }
+      recompute_group_standings: {
+        Args: { target_group_id: string }
+        Returns: undefined
       }
     }
     Enums: {
@@ -1006,6 +1199,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },

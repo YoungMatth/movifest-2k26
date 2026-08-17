@@ -20,9 +20,9 @@ Build the official digital court-side companion for MOVIFEST 2K26 — 3v3 OPEN o
 - **Tournament directors:** manage schedule, teams, disputes, brackets, announcements, sponsors, and operator access.
 - **Venue audience:** follow a legible, automatically rotating Arena display from a distance.
 
-## First release in this repository
+## Current release in this repository
 
-This phase establishes the production foundation and art direction. It includes a responsive homepage, explicit live/next status, event countdown, live-game broadcast module, schedule strip, group standings, realistic teams/players/matches, sponsor treatment, route-ready navigation across all eight product areas, and complete loading/error/not-found states. Data comes from a typed demo repository that can later be replaced by Supabase.
+M0–M2B now establish the public event platform and trusted live-scoring path. Public routes use the hosted Supabase staging repository when configured, retain deterministic demo mode, and recover live match state through scoped Realtime notifications followed by authoritative refetches. Named operators and directors sign in at `/admin`; all score, foul, clock, overtime, finalization, undo, and correction actions cross a versioned/idempotent PostgreSQL command boundary with immutable audit history. Predictions, 3PT operations, 1v1 brackets, bracket automation, and Arena Mode remain intentionally outside M2B.
 
 ## Functional scope over time
 

@@ -70,7 +70,7 @@ export class SupabaseTournamentRepository implements TournamentRepository {
       this.client.from("teams").select("id,slug,name,short_name,city,mark,primary_color,secondary_color,status").eq("tournament_id", tournamentId).eq("is_published", true).order("name"),
       this.client.from("players").select("id,slug,display_name,number,city").eq("tournament_id", tournamentId).eq("is_published", true).order("number"),
       this.client.from("team_roster_entries").select("id,tournament_id,team_id,player_id,role,status").eq("tournament_id", tournamentId).eq("status", "approved").order("team_id"),
-      this.client.from("matches").select("id,tournament_id,stage_id,group_id,round_label,court_id,scheduled_at,status,duration_seconds,remaining_seconds,shot_clock_seconds,started_at,clock_updated_at,paused_at,overtime_started_at,ended_at,target_score,possession_team_id,winner_team_id,last_play,is_published").eq("tournament_id", tournamentId).eq("is_published", true).order("scheduled_at"),
+      this.client.from("matches").select("id,tournament_id,stage_id,group_id,round_label,court_id,scheduled_at,status,duration_seconds,remaining_seconds,shot_clock_seconds,started_at,clock_updated_at,paused_at,overtime_started_at,ended_at,target_score,possession_team_id,winner_team_id,last_play,version,is_published").eq("tournament_id", tournamentId).eq("is_published", true).order("scheduled_at"),
       this.client.from("sponsors").select("id,name,tier,target_url,is_active").eq("tournament_id", tournamentId).eq("is_active", true).order("sort_order"),
       this.client.from("announcements").select("id,title,body,severity,starts_at,ends_at,is_published").eq("tournament_id", tournamentId).eq("is_published", true).order("starts_at"),
     ]);

@@ -11,12 +11,13 @@ select extensions.is(
     where relnamespace = 'public'::regnamespace
       and relname = any(array[
         'tournaments', 'tournament_memberships', 'venues', 'courts', 'stages', 'groups', 'teams', 'players',
-        'team_roster_entries', 'group_memberships', 'matches', 'match_participants', 'standings', 'sponsors', 'announcements'
+        'team_roster_entries', 'group_memberships', 'matches', 'match_participants', 'standings', 'sponsors', 'announcements',
+        'match_command_receipts', 'match_audit_events'
       ])
       and relrowsecurity
   ),
-  15,
-  'RLS is enabled on every exposed M2A table'
+  17,
+  'RLS is enabled on every exposed M2B table'
 );
 
 insert into public.tournaments (
@@ -124,10 +125,11 @@ select extensions.results_eq(
   'authorized director content write succeeds'
 );
 
-select extensions.results_eq(
-  $$with changed as (update public.matches set round_label = round_label where id = '00000000-0000-4000-8000-000000007001' returning id) select count(*)::bigint from changed$$,
-  $$values (1::bigint)$$,
-  'authorized director match preparation write succeeds'
+select extensions.hasnt_table_privilege(
+  'authenticated',
+  'public.matches',
+  'UPDATE',
+  'even directors have no raw match update grant; scoring must cross the RPC boundary'
 );
 
 select extensions.results_eq(

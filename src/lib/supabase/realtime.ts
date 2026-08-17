@@ -19,6 +19,7 @@ export type MatchStateChange =
 interface MatchStateSubscriptionOptions {
   client: SupabaseClient<Database>;
   tournamentId: string;
+  matchId?: string;
   onChange: (change: MatchStateChange) => void;
   onStatus?: (status: string) => void;
 }
@@ -38,21 +39,24 @@ export function createPublicSupabaseBrowserClient(): SupabaseClient<Database> {
 export function subscribeToTournamentMatchState({
   client,
   tournamentId,
+  matchId,
   onChange,
   onStatus,
 }: MatchStateSubscriptionOptions): MatchStateSubscription {
+  const matchFilter = matchId ? `id=eq.${matchId}` : `tournament_id=eq.${tournamentId}`;
+  const participantFilter = matchId ? `match_id=eq.${matchId}` : `tournament_id=eq.${tournamentId}`;
   const channel = client
-    .channel(`match-state:${tournamentId}`)
+    .channel(`match-state:${tournamentId}:${matchId ?? "all"}`)
     .on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "matches", filter: `tournament_id=eq.${tournamentId}` },
+      { event: "UPDATE", schema: "public", table: "matches", filter: matchFilter },
       (payload: RealtimePostgresChangesPayload<MatchRealtimeRow>) => {
         if (payload.eventType === "UPDATE") onChange({ kind: "match", row: payload.new });
       },
     )
     .on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "match_participants", filter: `tournament_id=eq.${tournamentId}` },
+      { event: "UPDATE", schema: "public", table: "match_participants", filter: participantFilter },
       (payload: RealtimePostgresChangesPayload<ParticipantRealtimeRow>) => {
         if (payload.eventType === "UPDATE") onChange({ kind: "participant", row: payload.new });
       },

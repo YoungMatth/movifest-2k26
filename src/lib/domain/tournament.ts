@@ -129,6 +129,7 @@ export interface MatchTiming {
 
 export interface Match {
   id: string;
+  version: number;
   tournamentId: string;
   stageId: string;
   roundLabel: string;

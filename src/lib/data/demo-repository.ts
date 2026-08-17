@@ -54,6 +54,7 @@ function demoMatch(input: {
 }): Match {
   return {
     id: input.id,
+    version: 1,
     tournamentId: "movifest-2k26",
     stageId: input.groupId ? "stage-groups" : "stage-knockout",
     groupId: input.groupId,

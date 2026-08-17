@@ -1,0 +1,185 @@
+.adminRoot { min-height: 100vh; color: var(--paper); background: var(--ink); }
+.adminPage { min-height: 100vh; background-color: var(--ink); background-image: linear-gradient(rgb(244 240 232 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(244 240 232 / 4%) 1px, transparent 1px); background-size: 40px 40px; }
+.adminBar { display: grid; grid-template-columns: 1fr auto; min-height: 4.5rem; border-bottom: 2px solid var(--paper); background: var(--ink); }
+.adminBar > a { display: flex; min-height: 4.5rem; padding: .75rem var(--page-pad); flex-direction: column; justify-content: center; border-right: 1px solid rgb(244 240 232 / 35%); }
+.adminBar > a strong { color: var(--orange); font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; line-height: .8; }
+.adminBar > a span, .operatorIdentity small { color: var(--muted-paper); font-family: var(--font-mono); font-size: .67rem; letter-spacing: .06em; }
+.adminBar nav, .operatorIdentity { display: none; }
+.adminBar form { display: grid; }
+.adminBar form button { min-width: 4.5rem; min-height: 44px; border: 0; border-left: 1px solid rgb(244 240 232 / 35%); color: var(--paper); background: transparent; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.adminBar form button:hover { color: var(--ink); background: var(--orange); }
+.adminHero { display: grid; min-height: 31rem; padding: clamp(3rem, 8vw, 7rem) var(--page-pad) 2rem; align-content: space-between; border-bottom: 2px solid var(--paper); overflow: hidden; }
+.adminHero h1, .listHeading h1 { margin-top: 1.25rem; font-family: var(--font-display); font-size: clamp(5rem, 22vw, 12rem); font-weight: 900; line-height: .7; letter-spacing: -.055em; text-transform: uppercase; }
+.adminHero h1 em { color: var(--orange); font-style: normal; }
+.adminHero > p, .listHeading > p { max-width: 36rem; padding-left: 1rem; border-left: 5px solid var(--orange); color: var(--gray-200); font-size: clamp(.95rem, 2vw, 1.15rem); font-weight: 600; line-height: 1.55; }
+.sectionCode, .adminEyebrow { font-family: var(--font-mono); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.assignment { display: grid; gap: 1.5rem; padding: clamp(2rem, 6vw, 4rem) var(--page-pad); color: var(--ink); background: var(--orange); border-bottom: 2px solid var(--ink); }
+.assignmentTitle > span, .assignmentMatch > span { font-family: var(--font-mono); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.assignmentTitle h2 { margin-top: .65rem; font-family: var(--font-display); font-size: clamp(2.8rem, 10vw, 6rem); line-height: .8; text-transform: uppercase; }
+.assignmentMatch { display: grid; padding: 1rem 0; border-block: 1px solid var(--ink); }
+.assignmentMatch strong { margin: .65rem 0; font-family: var(--font-display); font-size: clamp(2rem, 9vw, 4rem); line-height: .8; text-transform: uppercase; }
+.assignmentMatch i { font-size: .45em; font-style: normal; }
+.assignmentMatch small { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; }
+.adminPrimaryLink { display: flex; min-height: 4rem; padding: 0 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; }
+.adminPrimaryLink:hover { color: var(--ink); background: var(--lime); }
+.safetyStrip { display: grid; }
+.safetyStrip div { display: grid; grid-template-columns: 3rem 1fr; min-height: 5rem; align-items: center; border-bottom: 1px solid rgb(244 240 232 / 28%); }
+.safetyStrip span { display: grid; height: 100%; place-items: center; color: var(--orange); border-right: 1px solid rgb(244 240 232 / 28%); font-family: var(--font-mono); font-size: .7rem; }
+.safetyStrip strong { padding: 1rem; font-family: var(--font-display); font-size: 1.3rem; text-transform: uppercase; }
+
+.loginPage { display: grid; min-height: calc(100vh - var(--header-height)); color: var(--paper); background: var(--ink); }
+.loginPoster { position: relative; min-height: 25rem; padding: 1.25rem var(--page-pad) 2rem; overflow: hidden; background: var(--orange); color: var(--ink); }
+.adminEyebrow { display: flex; justify-content: space-between; padding-bottom: .8rem; border-bottom: 1px solid var(--ink); }
+.loginPoster h1 { position: relative; z-index: 1; margin-top: 4rem; font-family: var(--font-display); font-size: clamp(5rem, 25vw, 11rem); font-weight: 900; line-height: .67; letter-spacing: -.06em; text-transform: uppercase; }
+.loginPoster p { position: relative; z-index: 1; max-width: 30rem; margin-top: 2rem; font-weight: 700; line-height: 1.5; }
+.loginMark { position: absolute; right: -1rem; bottom: -6rem; color: transparent; font-family: var(--font-display); font-size: 25rem; font-weight: 900; line-height: .7; -webkit-text-stroke: 2px rgb(16 16 16 / 25%); transform: rotate(-8deg); }
+.loginPanel { display: grid; padding: clamp(2.5rem, 7vw, 6rem) var(--page-pad); align-content: center; }
+.loginPanel h2 { margin: .7rem 0 2rem; font-family: var(--font-display); font-size: clamp(3rem, 12vw, 6rem); line-height: .8; text-transform: uppercase; }
+.loginForm { display: grid; gap: 1.25rem; }
+.loginForm label, .correctionGrid label { display: grid; gap: .45rem; font-family: var(--font-mono); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.loginForm input, .correctionGrid input, .correctionGrid select, .correctionGrid textarea { width: 100%; min-height: 3.5rem; padding: .75rem; border: 1px solid var(--paper); border-radius: 0; color: var(--paper); background: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 650; }
+.loginForm button { display: flex; min-height: 4rem; padding: 0 1rem; align-items: center; justify-content: space-between; border: 0; color: var(--ink); background: var(--orange); font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; }
+.loginForm button:hover { background: var(--lime); }
+.formError, .formNotice { margin-bottom: 1rem; padding: .9rem; border-left: 5px solid var(--orange); background: rgb(255 101 0 / 12%); font-weight: 700; }
+.formNotice { border-color: var(--lime); background: rgb(223 255 50 / 10%); }
+.loginHelp, .backPublic { margin-top: 1.25rem; color: var(--muted-paper); font-size: .8rem; line-height: 1.55; }
+.backPublic { display: inline-flex; min-height: 44px; align-items: center; font-weight: 800; text-transform: uppercase; }
+
+.listHeading { display: grid; gap: 2rem; padding: clamp(3rem, 8vw, 7rem) var(--page-pad); border-bottom: 2px solid var(--paper); }
+.adminMatchList { display: grid; }
+.adminMatchList > a { display: grid; min-width: 0; min-height: 11rem; padding: 1rem var(--page-pad); border-bottom: 1px solid rgb(244 240 232 / 35%); transition: background 140ms ease, color 140ms ease; }
+.adminMatchList > a:hover, .adminMatchList > a:focus-visible { color: var(--ink); background: var(--orange); }
+.adminMatchList > a[data-status="live"], .adminMatchList > a[data-status="overtime"] { border-left: .5rem solid var(--lime); }
+.adminMatchList a > div { display: flex; gap: 1rem; font-family: var(--font-mono); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.adminMatchList a > div span { color: var(--orange); }
+.adminMatchList a:hover > div span { color: var(--ink); }
+.adminMatchList a > div small { margin-left: auto; }
+.adminMatchList a > strong { margin: 1rem 0 .25rem; font-family: var(--font-display); font-size: clamp(2.5rem, 12vw, 5rem); line-height: .75; text-transform: uppercase; }
+.adminMatchList a > strong i { color: var(--muted-paper); font-style: normal; }
+.adminMatchList a > p { color: var(--muted-paper); font-size: .8rem; }
+.adminMatchList a > b { margin-top: 1rem; justify-self: end; font-family: var(--font-mono); font-size: .72rem; }
+
+.scorekeeper { padding-bottom: 5rem; }
+.scorekeeperMeta { display: flex; min-height: 3.4rem; align-items: stretch; justify-content: space-between; border-bottom: 1px solid var(--paper); font-family: var(--font-mono); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.scorekeeperMeta > div:first-child { display: flex; min-width: 0; }
+.scorekeeperMeta a, .scorekeeperMeta span { display: flex; min-height: 44px; padding: .65rem; align-items: center; border-right: 1px solid rgb(244 240 232 / 35%); }
+.scorekeeperMeta span:nth-child(2) { display: none; }
+.connection { display: flex; min-width: 7.5rem; padding: .65rem; align-items: center; justify-content: center; gap: .45rem; }
+.connection i { width: .55rem; height: .55rem; background: var(--lime); border-radius: 50%; }
+.connection[data-state="offline"] i, .connection[data-state="conflict"] i { background: var(--orange); }
+.connection[data-state="reconnecting"] i { background: var(--paper); animation: blink 900ms steps(2) infinite; }
+.scorekeeperTitle { position: relative; padding: 2rem var(--page-pad) 1.5rem; overflow: hidden; border-bottom: 1px solid var(--paper); }
+.scorekeeperTitle > span { font-family: var(--font-mono); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.scorekeeperTitle h1 { margin-top: .7rem; font-family: var(--font-display); font-size: clamp(3.3rem, 15vw, 7rem); font-weight: 900; line-height: .72; letter-spacing: -.04em; text-transform: uppercase; }
+.scorekeeperTitle h1 i { color: var(--orange); font-size: .42em; font-style: normal; }
+.scorekeeperTitle > strong { display: inline-flex; min-height: 2rem; margin-top: 1rem; padding: .3rem .65rem; align-items: center; color: var(--ink); background: var(--paper); font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; }
+.scorekeeperTitle > strong[data-status="live"], .scorekeeperTitle > strong[data-status="overtime"] { background: var(--lime); }
+.operatorClock { display: grid; min-height: 12rem; padding: 1.5rem; place-items: center; color: var(--ink); background: var(--orange); border-bottom: 2px solid var(--paper); }
+.operatorClock > span, .operatorClock small { font-family: var(--font-mono); font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
+.operatorClock time, .operatorClock > :nth-child(2) { font-family: var(--font-display); font-size: clamp(5rem, 24vw, 10rem); font-weight: 900; line-height: .65; letter-spacing: -.04em; }
+.scoreSides { display: grid; }
+.scoreSide { min-width: 0; padding: 1.25rem var(--page-pad) 1.5rem; border-bottom: 2px solid var(--paper); box-shadow: inset .55rem 0 0 var(--side-color); }
+.sideName { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; }
+.sideName span { font-family: var(--font-mono); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.sideName h2 { font-family: var(--font-display); font-size: clamp(2rem, 9vw, 4rem); line-height: .8; overflow-wrap: anywhere; text-transform: uppercase; }
+.operatorScore { display: block; margin: 1.2rem 0 1.8rem; color: var(--orange); font-family: var(--font-display); font-size: clamp(8rem, 42vw, 16rem); font-weight: 900; line-height: .7; letter-spacing: -.05em; text-align: center; }
+.pointButtons { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.pointButtons button { display: grid; min-height: 7rem; padding: .75rem; place-items: center; border: 2px solid var(--paper); color: var(--paper); background: transparent; font-family: var(--font-display); font-size: 3rem; font-weight: 900; line-height: .7; }
+.pointButtons button:nth-child(2) { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.pointButtons button span { font-size: .7em; }
+.pointButtons button small { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
+.pointButtons button:active:not(:disabled) { transform: translateY(2px); }
+.scorekeeper button:disabled { cursor: not-allowed; filter: grayscale(1); opacity: .35; }
+.foulControl { display: grid; grid-template-columns: 1fr auto 3.5rem 3.5rem; min-height: 3.5rem; margin-top: .75rem; align-items: stretch; border: 1px solid var(--paper); }
+.foulControl > * { display: grid; min-width: 0; place-items: center; border-right: 1px solid var(--paper); }
+.foulControl span { justify-content: start; padding: .65rem; font-family: var(--font-mono); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.foulControl strong { min-width: 3rem; font-family: var(--font-display); font-size: 2rem; }
+.foulControl button { border: 0; border-right: 1px solid var(--paper); color: var(--paper); background: transparent; font-size: 1.5rem; font-weight: 900; }
+.foulControl button:last-child { border-right: 0; background: var(--paper); color: var(--ink); }
+.matchControls { display: grid; grid-template-columns: 1fr 1fr; padding: 1rem var(--page-pad); gap: .65rem; border-bottom: 1px solid var(--paper); }
+.matchControls button { min-height: 4.25rem; padding: .75rem; border: 1px solid var(--paper); color: var(--paper); background: transparent; font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; line-height: .9; text-transform: uppercase; }
+.matchControls .startButton { grid-column: 1 / -1; color: var(--ink); background: var(--lime); border-color: var(--lime); }
+.matchControls .finalButton { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.commandStatus { display: grid; gap: .4rem; padding: 1rem var(--page-pad); border-bottom: 1px solid var(--paper); background: rgb(244 240 232 / 6%); }
+.commandStatus span { color: var(--orange); font-family: var(--font-mono); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.commandStatus p { font-size: .85rem; line-height: 1.5; }
+.commandStatus button { min-height: 44px; padding: .5rem .75rem; justify-self: start; border: 1px solid var(--lime); color: var(--ink); background: var(--lime); font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.directorPanel { margin: 1.5rem var(--page-pad); border: 2px solid var(--orange); }
+.directorPanel summary { display: flex; min-height: 4rem; padding: .75rem; align-items: center; justify-content: space-between; cursor: pointer; color: var(--ink); background: var(--orange); font-family: var(--font-display); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; }
+.directorPanel summary span { display: none; font-family: var(--font-mono); font-size: .7rem; }
+.correctionGrid { display: grid; gap: 1rem; padding: 1rem; }
+.correctionGrid textarea { min-height: 6rem; resize: vertical; }
+.reasonField { grid-column: 1 / -1; }
+.correctionActions { display: grid; grid-column: 1 / -1; gap: .5rem; }
+.correctionActions button { min-height: 3.5rem; border: 1px solid var(--paper); color: var(--paper); background: transparent; font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+.auditPanel { display: grid; gap: 2rem; padding: clamp(2rem, 6vw, 5rem) var(--page-pad); }
+.auditPanel > div > span { color: var(--orange); font-family: var(--font-mono); font-size: .7rem; font-weight: 800; }
+.auditPanel h2 { margin-top: .6rem; font-family: var(--font-display); font-size: clamp(3rem, 12vw, 6rem); line-height: .75; text-transform: uppercase; }
+.auditPanel ol { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--paper); }
+.auditPanel li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: .35rem .75rem; padding: .85rem 0; border-bottom: 1px solid rgb(244 240 232 / 30%); }
+.auditPanel li b, .auditPanel li time, .auditPanel li small { font-family: var(--font-mono); font-size: .7rem; }
+.auditPanel li b { color: var(--orange); }
+.auditPanel li strong { font-family: var(--font-display); font-size: 1.15rem; text-transform: uppercase; }
+.auditPanel li small, .auditPanel li p { grid-column: 2 / -1; color: var(--muted-paper); }
+.auditPanel li p { font-size: .8rem; }
+.auditEmpty { padding: 1rem; border-left: 5px solid var(--orange); color: var(--muted-paper); }
+
+@media (min-width: 768px) {
+  .adminBar { grid-template-columns: auto 1fr auto auto; }
+  .adminBar nav { display: flex; }
+  .adminBar nav a { display: flex; min-height: 4.5rem; padding: 0 1.1rem; align-items: center; border-right: 1px solid rgb(244 240 232 / 35%); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+  .adminBar nav a:hover { color: var(--ink); background: var(--orange); }
+  .operatorIdentity { display: flex; min-width: 11rem; padding: .5rem 1rem; flex-direction: column; justify-content: center; border-left: 1px solid rgb(244 240 232 / 35%); }
+  .operatorIdentity span { color: var(--lime); font-family: var(--font-mono); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+  .adminHero { grid-template-columns: 1.4fr .6fr; align-items: end; }
+  .assignment { grid-template-columns: 1fr 1fr; align-items: end; }
+  .adminPrimaryLink { grid-column: 2; }
+  .safetyStrip { grid-template-columns: repeat(3, 1fr); }
+  .safetyStrip div { border-right: 1px solid rgb(244 240 232 / 28%); }
+  .loginPage { grid-template-columns: 1.15fr .85fr; }
+  .loginPoster { min-height: calc(100vh - var(--header-height)); }
+  .loginPanel { padding-inline: clamp(2rem, 5vw, 5rem); }
+  .listHeading { grid-template-columns: 1.3fr .7fr; align-items: end; }
+  .listHeading .sectionCode { grid-column: 1 / -1; }
+  .adminMatchList > a { grid-template-columns: 11rem minmax(0, 1fr) minmax(12rem, .7fr) auto; min-height: 8rem; align-items: center; gap: 1rem; }
+  .adminMatchList a > div { display: grid; }
+  .adminMatchList a > div small { margin: 0; }
+  .adminMatchList a > strong { margin: 0; font-size: clamp(2.5rem, 6vw, 5rem); }
+  .adminMatchList a > b { margin: 0; }
+  .scorekeeperMeta span:nth-child(2) { display: flex; }
+  .scorekeeperTitle { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+  .scorekeeperTitle > span { grid-column: 1 / -1; }
+  .scorekeeperTitle > strong { margin-bottom: .25rem; }
+  .operatorClock { min-height: 16rem; }
+  .scoreSides { grid-template-columns: 1fr 1fr; }
+  .scoreSide:first-child { border-right: 1px solid var(--paper); }
+  .scoreSide:nth-child(2) { box-shadow: inset -.55rem 0 0 var(--side-color); }
+  .operatorScore { font-size: clamp(9rem, 22vw, 16rem); }
+  .matchControls { grid-template-columns: repeat(4, 1fr); }
+  .matchControls .startButton { grid-column: auto; }
+  .directorPanel summary span { display: inline; }
+  .correctionGrid { grid-template-columns: repeat(4, 1fr); }
+  .correctionActions { grid-template-columns: repeat(3, 1fr); }
+  .auditPanel { grid-template-columns: minmax(12rem, .35fr) 1fr; }
+}
+
+@media (min-width: 1200px) {
+  .scorekeeper { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; }
+  .scorekeeperMeta, .scorekeeperTitle, .operatorClock, .scoreSides, .matchControls, .commandStatus, .directorPanel { grid-column: 1; }
+  .auditPanel { grid-column: 2; grid-row: 1 / span 7; display: block; padding: 2rem 1.25rem; border-left: 2px solid var(--paper); }
+  .auditPanel ol { margin-top: 2rem; }
+  .auditPanel li { grid-template-columns: 2.25rem 1fr; }
+  .auditPanel li time { grid-column: 2; }
+}
+
+@keyframes blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .connection i { animation: none !important; } }
+
+.adminState { position: relative; display: grid; min-height: 100vh; padding: clamp(2rem, 7vw, 6rem) var(--page-pad); align-content: center; overflow: hidden; color: var(--paper); background: var(--ink); }
+.adminState > span { color: var(--orange); font-family: var(--font-mono); font-size: .72rem; font-weight: 800; letter-spacing: .1em; }
+.adminState > strong { position: absolute; right: -2rem; bottom: -7rem; color: transparent; font-family: var(--font-display); font-size: clamp(18rem, 55vw, 45rem); line-height: .7; -webkit-text-stroke: 2px rgb(255 101 0 / 30%); }
+.adminState h1 { position: relative; margin-top: 1rem; font-family: var(--font-display); font-size: clamp(5rem, 22vw, 12rem); font-weight: 900; line-height: .7; text-transform: uppercase; }
+.adminState p { position: relative; max-width: 32rem; margin-top: 2rem; padding-left: 1rem; border-left: 5px solid var(--orange); font-weight: 650; }
+.adminState > div { position: relative; display: flex; gap: .75rem; margin-top: 2rem; }
+.adminState button, .adminState a { display: inline-flex; min-height: 44px; padding: .7rem 1rem; align-items: center; border: 1px solid var(--paper); color: var(--paper); background: transparent; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.adminState button { color: var(--ink); background: var(--orange); border-color: var(--orange); }

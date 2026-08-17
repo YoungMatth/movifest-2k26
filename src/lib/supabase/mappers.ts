@@ -38,7 +38,7 @@ export type MatchRow = Pick<DatabaseRow<"matches">,
   "id" | "tournament_id" | "stage_id" | "group_id" | "round_label" | "court_id" | "scheduled_at" |
   "status" | "duration_seconds" | "remaining_seconds" | "shot_clock_seconds" | "started_at" |
   "clock_updated_at" | "paused_at" | "overtime_started_at" | "ended_at" | "target_score" |
-  "possession_team_id" | "winner_team_id" | "last_play" | "is_published"
+  "possession_team_id" | "winner_team_id" | "last_play" | "version" | "is_published"
 >;
 export type MatchParticipantRow = Pick<DatabaseRow<"match_participants">,
   "match_id" | "side" | "team_id" | "score" | "team_fouls" | "timeouts_remaining" | "overtime_points"
@@ -206,6 +206,7 @@ export function mapMatchRow(row: MatchRow, participantRows: MatchParticipantRow[
 
   return {
     id: row.id,
+    version: row.version,
     tournamentId: row.tournament_id,
     stageId: row.stage_id,
     ...(row.group_id === null ? {} : { groupId: row.group_id }),

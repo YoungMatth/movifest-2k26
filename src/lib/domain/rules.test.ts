@@ -24,6 +24,7 @@ function match(options: MatchFactoryOptions = {}): Match {
   const away = options.away ?? "bravo";
   return {
     id: options.id ?? `${home}-${away}`,
+    version: 1,
     tournamentId: "movifest",
     stageId: "groups",
     groupId: "group-a",

@@ -1,0 +1,9 @@
+.realtimeFrame { position: relative; min-width: 0; }
+.connectionBadge { display: flex; min-height: 2.75rem; padding: .55rem .75rem; align-items: center; gap: .5rem; color: var(--paper); background: #222; border: 1px solid rgb(244 240 232 / 35%); border-bottom: 0; font-family: var(--font-mono); font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.connectionBadge i { width: .5rem; height: .5rem; flex: 0 0 auto; background: var(--lime); border-radius: 50%; box-shadow: 0 0 0 3px rgb(223 255 50 / 12%); }
+.connectionBadge[data-state="offline"] { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.connectionBadge[data-state="offline"] i { background: var(--ink); box-shadow: none; }
+.connectionBadge[data-state="reconnecting"] i { background: var(--paper); animation: signal 900ms steps(2) infinite; }
+@keyframes signal { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .connectionBadge i { animation: none !important; } }
+
