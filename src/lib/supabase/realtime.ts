@@ -52,7 +52,7 @@ export function subscribeToTournamentMatchState({
   const matchFilter = matchId ? `id=eq.${matchId}` : `tournament_id=eq.${tournamentId}`;
   const participantFilter = matchId ? `match_id=eq.${matchId}` : `tournament_id=eq.${tournamentId}`;
   const channel = client
-    .channel(`match-state:${tournamentId}:${matchId ?? "all"}`)
+    .channel(`match-state:${tournamentId}:${matchId ?? "all"}:${crypto.randomUUID()}`)
     .on(
       "postgres_changes",
       { event: "UPDATE", schema: "public", table: "matches", filter: matchFilter },

@@ -1,0 +1,73 @@
+-- M3 staging/demo Pick'em activity. No recoverable raw player codes are stored
+-- in this file. Generated credential material is hashed and discarded.
+
+insert into public.prediction_settings (
+  tournament_id, is_enabled, correct_pick_points, prize_copy
+) values (
+  '00000000-0000-4000-8000-000000000001',
+  true,
+  1,
+  'La vetta Pick''em vince un premio food + drink. Dettagli al desk MOVIFEST.'
+)
+on conflict (tournament_id) do update set
+  is_enabled = excluded.is_enabled,
+  correct_pick_points = excluded.correct_pick_points,
+  prize_copy = excluded.prize_copy;
+
+insert into public.prediction_matches (tournament_id, match_id, is_enabled)
+select match_row.tournament_id, match_row.id, true
+from public.matches match_row
+where match_row.tournament_id = '00000000-0000-4000-8000-000000000001'
+  and match_row.is_published
+on conflict (match_id) do nothing;
+
+insert into public.predictions (
+  id, tournament_id, player_id, match_id, selected_team_id
+) values
+  ('00000000-0000-4000-8000-000000008001', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006001', '00000000-0000-4000-8000-000000007001', '00000000-0000-4000-8000-000000005001'),
+  ('00000000-0000-4000-8000-000000008002', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006001', '00000000-0000-4000-8000-000000007002', '00000000-0000-4000-8000-000000005003'),
+  ('00000000-0000-4000-8000-000000008003', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006001', '00000000-0000-4000-8000-000000007008', '00000000-0000-4000-8000-000000005004'),
+  ('00000000-0000-4000-8000-000000008004', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006004', '00000000-0000-4000-8000-000000007002', '00000000-0000-4000-8000-000000005002'),
+  ('00000000-0000-4000-8000-000000008005', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006004', '00000000-0000-4000-8000-000000007003', '00000000-0000-4000-8000-000000005006'),
+  ('00000000-0000-4000-8000-000000008006', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006004', '00000000-0000-4000-8000-000000007007', '00000000-0000-4000-8000-000000005003'),
+  ('00000000-0000-4000-8000-000000008007', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006007', '00000000-0000-4000-8000-000000007001', '00000000-0000-4000-8000-000000005003'),
+  ('00000000-0000-4000-8000-000000008008', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006007', '00000000-0000-4000-8000-000000007004', '00000000-0000-4000-8000-000000005004'),
+  ('00000000-0000-4000-8000-000000008009', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006007', '00000000-0000-4000-8000-000000007008', '00000000-0000-4000-8000-000000005008'),
+  ('00000000-0000-4000-8000-000000008010', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006010', '00000000-0000-4000-8000-000000007003', '00000000-0000-4000-8000-000000005006'),
+  ('00000000-0000-4000-8000-000000008011', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000006010', '00000000-0000-4000-8000-000000007004', '00000000-0000-4000-8000-000000005005')
+on conflict (tournament_id, player_id, match_id) do nothing;
+
+select public.resolve_predictions_for_match(match_id)
+from public.prediction_matches
+where tournament_id = '00000000-0000-4000-8000-000000000001';
+
+do $$
+declare
+  target_player_id uuid;
+  normalized_code text;
+begin
+  foreach target_player_id in array array[
+    '00000000-0000-4000-8000-000000006001'::uuid,
+    '00000000-0000-4000-8000-000000006004'::uuid
+  ] loop
+    if not exists (
+      select 1 from public.player_access_credentials credential
+      where credential.tournament_id = '00000000-0000-4000-8000-000000000001'
+        and credential.player_id = target_player_id
+        and credential.is_active
+    ) then
+      normalized_code := 'M26' || upper(encode(extensions.gen_random_bytes(6), 'hex'));
+      insert into public.player_access_credentials (
+        tournament_id, player_id, code_lookup, code_hash, code_hint
+      ) values (
+        '00000000-0000-4000-8000-000000000001',
+        target_player_id,
+        public.prediction_sha256(normalized_code),
+        extensions.crypt(normalized_code, extensions.gen_salt('bf', 12)),
+        right(normalized_code, 4)
+      );
+    end if;
+  end loop;
+end
+$$;
+

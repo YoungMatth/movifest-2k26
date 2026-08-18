@@ -22,7 +22,7 @@ Build the official digital court-side companion for MOVIFEST 2K26 — 3v3 OPEN o
 
 ## Current release in this repository
 
-M0–M2C now establish the public event platform, trusted live-scoring path, and hosted staging rehearsal. Public routes use the hosted Supabase staging repository when configured, retain deterministic demo mode, and recover live match state through scoped Realtime notifications followed by authoritative refetches. Named operators and directors sign in at `/admin`; all score, foul, clock, overtime, finalization, undo, and correction actions cross a versioned/idempotent PostgreSQL command boundary with immutable audit history. The named-role rehearsal passed 52/52 hosted checks through regulation and overtime finalization. Predictions, 3PT operations, 1v1 brackets, bracket automation, and Arena Mode remain intentionally outside M2C.
+M0–M3 now establish the public event platform, trusted live-scoring path, hosted staging rehearsal, and complete player Pick’em loop. Public routes use hosted Supabase staging when configured and retain deterministic demo mode. Players claim an existing roster identity with a one-time MOVIFEST code, make or change picks before the authoritative start, follow personal outcomes, and compete on a privacy-safe leaderboard. Staff Auth stays separate; only Directors receive prediction configuration, code regeneration, and audited recovery tools. The hosted security suite passes 44 checks. 3PT operations, 1v1 brackets, knockout automation, Arena Mode, and social graphics remain intentionally outside M3.
 
 ## Functional scope over time
 

@@ -5,11 +5,13 @@ import { LiveGame } from "@/components/live/live-game";
 import { EventStatusBar } from "@/components/home/event-status-bar";
 import { BroadcastMatch } from "@/components/tournament/broadcast-match";
 import { PageHero } from "@/components/tournament/page-hero";
+import { MatchPredictionPanel } from "@/components/predictions/match-prediction-panel";
 import type { Court, Group, Match, Team } from "@/lib/domain/tournament";
 import { findCourt, findTeam, formatMatchTime, getParticipant, isLiveMatchStatus } from "@/lib/domain/tournament";
 import { matchStatusLabel } from "@/lib/domain/rules";
 import { classifyRevision, isDegradedChannelStatus, shouldRecoverOnChannelStatus } from "@/lib/realtime/recovery";
 import { createPublicSupabaseBrowserClient, subscribeToTournamentMatchState } from "@/lib/supabase/realtime";
+import type { PlayerPredictionFeed, PredictionPublicFeed } from "@/lib/predictions/types";
 import publicPageStyles from "@/app/public-pages.module.css";
 import styles from "./realtime-match.module.css";
 
@@ -100,11 +102,13 @@ export function RealtimeMatchDetail({
   teams,
   groups,
   courts,
+  predictionFeed,
 }: {
   initialMatch: Match;
   teams: Team[];
   groups: Group[];
   courts: Court[];
+  predictionFeed?: PredictionPublicFeed | PlayerPredictionFeed;
 }) {
   const { match, connection, recovered } = useLiveMatch(initialMatch);
   const homeParticipant = getParticipant(match, "home");
@@ -137,6 +141,8 @@ export function RealtimeMatchDetail({
           <BroadcastMatch courts={courts} groups={groups} match={match} teams={teams} />
         </div>
       </section>
+
+      {predictionFeed ? <MatchPredictionPanel initialFeed={predictionFeed} match={match} teams={teams} /> : null}
 
       <section className={publicPageStyles.paperSection} aria-labelledby="match-context-title">
         <div className={publicPageStyles.sectionIntro}>

@@ -553,6 +553,124 @@ export type Database = {
           },
         ]
       }
+      player_access_credentials: {
+        Row: {
+          code_hash: string
+          code_hint: string
+          code_lookup: string
+          created_at: string
+          generation: number
+          id: string
+          invalidated_at: string | null
+          is_active: boolean
+          issued_at: string
+          player_id: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          code_hash: string
+          code_hint: string
+          code_lookup: string
+          created_at?: string
+          generation?: number
+          id?: string
+          invalidated_at?: string | null
+          is_active?: boolean
+          issued_at?: string
+          player_id: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          code_hash?: string
+          code_hint?: string
+          code_lookup?: string
+          created_at?: string
+          generation?: number
+          id?: string
+          invalidated_at?: string | null
+          is_active?: boolean
+          issued_at?: string
+          player_id?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_access_credentials_player_id_tournament_id_fkey"
+            columns: ["player_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "player_access_credentials_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_prediction_sessions: {
+        Row: {
+          created_at: string
+          credential_id: string
+          expires_at: string
+          id: string
+          last_seen_at: string
+          player_id: string
+          revoked_at: string | null
+          token_hash: string
+          tournament_id: string
+        }
+        Insert: {
+          created_at?: string
+          credential_id: string
+          expires_at: string
+          id?: string
+          last_seen_at?: string
+          player_id: string
+          revoked_at?: string | null
+          token_hash: string
+          tournament_id: string
+        }
+        Update: {
+          created_at?: string
+          credential_id?: string
+          expires_at?: string
+          id?: string
+          last_seen_at?: string
+          player_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_prediction_sessions_credential_id_tournament_id_fkey"
+            columns: ["credential_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "player_access_credentials"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "player_prediction_sessions_player_id_tournament_id_fkey"
+            columns: ["player_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "player_prediction_sessions_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       players: {
         Row: {
           city: string
@@ -593,6 +711,227 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "players_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prediction_admin_audit_events: {
+        Row: {
+          action_type: string
+          actor_id: string
+          created_at: string
+          id: string
+          match_id: string | null
+          metadata: Json
+          player_id: string | null
+          prediction_id: string | null
+          reason: string
+          tournament_id: string
+        }
+        Insert: {
+          action_type: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          match_id?: string | null
+          metadata?: Json
+          player_id?: string | null
+          prediction_id?: string | null
+          reason: string
+          tournament_id: string
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          match_id?: string | null
+          metadata?: Json
+          player_id?: string | null
+          prediction_id?: string | null
+          reason?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prediction_admin_audit_events_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prediction_admin_audit_events_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prediction_admin_audit_events_prediction_id_fkey"
+            columns: ["prediction_id"]
+            isOneToOne: false
+            referencedRelation: "predictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prediction_admin_audit_events_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prediction_matches: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          is_enabled: boolean
+          match_id: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          is_enabled?: boolean
+          match_id: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          is_enabled?: boolean
+          match_id?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prediction_matches_match_id_tournament_id_fkey"
+            columns: ["match_id", "tournament_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id", "tournament_id"]
+          },
+        ]
+      }
+      prediction_settings: {
+        Row: {
+          correct_pick_points: number
+          created_at: string
+          is_enabled: boolean
+          prize_copy: string
+          tournament_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          correct_pick_points?: number
+          created_at?: string
+          is_enabled?: boolean
+          prize_copy?: string
+          tournament_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          correct_pick_points?: number
+          created_at?: string
+          is_enabled?: boolean
+          prize_copy?: string
+          tournament_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prediction_settings_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: true
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      predictions: {
+        Row: {
+          created_at: string
+          id: string
+          invalidated_at: string | null
+          invalidated_by: string | null
+          invalidation_reason: string | null
+          is_correct: boolean | null
+          match_id: string
+          player_id: string
+          points_awarded: number
+          resolved_at: string | null
+          selected_team_id: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          invalidated_at?: string | null
+          invalidated_by?: string | null
+          invalidation_reason?: string | null
+          is_correct?: boolean | null
+          match_id: string
+          player_id: string
+          points_awarded?: number
+          resolved_at?: string | null
+          selected_team_id: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invalidated_at?: string | null
+          invalidated_by?: string | null
+          invalidation_reason?: string | null
+          is_correct?: boolean | null
+          match_id?: string
+          player_id?: string
+          points_awarded?: number
+          resolved_at?: string | null
+          selected_team_id?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "predictions_match_id_selected_team_id_fkey"
+            columns: ["match_id", "selected_team_id"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["match_id", "team_id"]
+          },
+          {
+            foreignKeyName: "predictions_match_id_tournament_id_fkey"
+            columns: ["match_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "prediction_matches"
+            referencedColumns: ["match_id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "predictions_player_id_tournament_id_fkey"
+            columns: ["player_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "predictions_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "tournaments"
@@ -1024,6 +1363,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assert_prediction_director: {
+        Args: { target_tournament_id: string }
+        Returns: undefined
+      }
+      claim_player_prediction_access: {
+        Args: {
+          access_code: string
+          existing_session_token?: string
+          tournament_slug: string
+        }
+        Returns: Json
+      }
       execute_match_command: {
         Args: {
           p_amount?: number
@@ -1037,14 +1388,109 @@ export type Database = {
         }
         Returns: Json
       }
+      generate_player_access_code: { Args: never; Returns: string }
+      get_player_prediction_feed: {
+        Args: { session_token: string; tournament_slug: string }
+        Returns: Json
+      }
+      get_prediction_admin_dashboard: {
+        Args: { inspected_player_id?: string; target_tournament_id: string }
+        Returns: Json
+      }
+      get_prediction_public_feed: {
+        Args: { tournament_slug: string }
+        Returns: Json
+      }
+      invalidate_player_prediction: {
+        Args: {
+          reason: string
+          target_prediction_id: string
+          target_tournament_id: string
+        }
+        Returns: Json
+      }
       is_tournament_staff: {
         Args: { allowed_roles: string[]; target_tournament_id: string }
         Returns: boolean
       }
       match_scoring_state: { Args: { target_match_id: string }; Returns: Json }
+      normalize_player_access_code: {
+        Args: { raw_code: string }
+        Returns: string
+      }
+      prediction_leaderboard_stats: {
+        Args: { target_tournament_id: string }
+        Returns: {
+          correct_predictions: number
+          current_streak: number
+          display_name: string
+          player_id: string
+          score: number
+          team_name: string
+          team_short_name: string
+          total_predictions: number
+        }[]
+      }
+      prediction_public_payload: {
+        Args: { current_player_id?: string; target_tournament_id: string }
+        Returns: Json
+      }
+      prediction_sha256: { Args: { value: string }; Returns: string }
+      provision_player_access_code: {
+        Args: {
+          reason: string
+          target_player_id: string
+          target_tournament_id: string
+        }
+        Returns: Json
+      }
       recompute_group_standings: {
         Args: { target_group_id: string }
         Returns: undefined
+      }
+      resolve_player_prediction_session: {
+        Args: { raw_token: string; touch_session?: boolean }
+        Returns: {
+          expires_at: string
+          player_id: string
+          session_id: string
+          tournament_id: string
+        }[]
+      }
+      resolve_predictions_for_match: {
+        Args: { target_match_id: string }
+        Returns: undefined
+      }
+      revoke_player_prediction_session: {
+        Args: { session_token: string }
+        Returns: boolean
+      }
+      submit_player_prediction: {
+        Args: {
+          selected_team_id: string
+          session_token: string
+          target_match_id: string
+        }
+        Returns: Json
+      }
+      update_prediction_match: {
+        Args: {
+          cancelled: boolean
+          enabled: boolean
+          reason: string
+          target_match_id: string
+          target_tournament_id: string
+        }
+        Returns: Json
+      }
+      update_prediction_settings: {
+        Args: {
+          enabled: boolean
+          prize_copy: string
+          reason: string
+          target_tournament_id: string
+        }
+        Returns: Json
       }
     }
     Enums: {

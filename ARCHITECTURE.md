@@ -21,6 +21,7 @@ src/
       demo-repository.ts         deterministic fallback when intentionally selected
       supabase-repository.ts     typed server-only public adapter
       admin-data.ts              authenticated audit/admin read DTOs
+      prediction-admin-data.ts   validated Director prediction DTOs
       index.ts                   adapter selection
     domain/                      tournament entities, rules, selectors
     supabase/
@@ -31,6 +32,7 @@ src/
     auth/                        verified-claims and membership boundary
     scoring/                     command transport contracts
     realtime/                    revision/recovery policy
+    predictions/                 identity/session, validated feeds, repositories, rules
 supabase/
   migrations/                   immutable schema/RLS history
   seed.sql                       deterministic development tournament
@@ -57,7 +59,8 @@ The public adapter accepts no service-role or secret key. Its `SupabaseClient<Da
 - `/matches` and `/matches/[id]` — schedule, results, and Match Center
 - `/standings` — computed tables for every configured group
 - `/teams` and `/teams/[slug]` — directory, records, roster, and match history
-- `/contests/3pt`, `/one-on-one`, `/predictions`, `/sponsors` — approved shells; not M2A implementations
+- `/predictions` — complete public Pick’em board, player access, personal history, and leaderboard
+- `/contests/3pt`, `/one-on-one`, `/sponsors` — approved shells; not M3 implementations
 
 ## Time and clock architecture
 
@@ -67,7 +70,7 @@ The database never receives timer ticks. It persists match status, duration, rem
 
 ## Realtime boundary
 
-The Realtime publication contains `matches`, `match_participants`, and `announcements`; match tables use full replica identity. Public homepage, Live, Match Center, and scorekeeper subscriptions are filtered to the relevant match. Notifications are invalidation signals rather than final state: the client refetches after every event, successful resubscription, browser visibility return, online recovery, or revision gap. Effects always remove their channel and listeners. The clock still derives locally between committed anchors.
+The Realtime publication contains `matches`, `match_participants`, and `announcements`; match tables use full replica identity. Public homepage, Live, Match Center, scorekeeper, and Pick’em subscriptions are filtered to the relevant match or tournament. Pick’em never subscribes to private prediction rows: a committed match change is only an invalidation signal, followed by an authoritative player/public feed refetch. All surfaces also refetch after successful resubscription, browser visibility return, online recovery, or revision gap. Effects always remove their channel and listeners. The clock still derives locally between committed anchors.
 
 Public Realtime uses a dedicated non-persistent publishable-key client so a staff login in the same browser cannot silently turn the spectator feed into an authenticated subscription. The operator client remains cookie-aware. Operator recovery refetches match state and the authorized audit DTO together; a conflict response returns the same coupled snapshot.
 
@@ -92,17 +95,30 @@ RLS and explicit grants—not frontend routes—authorize access.
 - `/admin` — assignment/operational overview
 - `/admin/matches` — published match queue with status and revision
 - `/admin/matches/[id]` — mobile-first scorekeeper, connection/conflict states, director tools, and recent append-only audit
+- `/admin/predictions` — Director-only settings, player-code provisioning, leaderboard/inspection, match eligibility, audited recovery
 
 The authorized match command Route Handler supports a no-store `GET` for coupled score/revision/audit recovery and `POST` for one validated command. The public match endpoint never returns audit data.
 
 `src/proxy.ts` refreshes Auth cookies for admin requests, but it is not an authorization boundary. Every page data loader and command Route Handler independently verifies claims and active membership.
+
+## Player prediction identity decision (M3)
+
+Pick'em players do not share the staff Auth or `tournament_memberships` boundary. A player receives a random, non-sequential MOVIFEST access code tied to one existing tournament `player`. The database stores a SHA-256 lookup digest plus a bcrypt verifier, never the raw code. A trusted claim RPC verifies the code and returns a one-time 256-bit session token; the Next.js claim Route Handler stores only that token in an `HttpOnly`, `SameSite=Lax` cookie and discards the submitted code.
+
+Prediction requests never accept a player ID. Their Route Handlers read the opaque cookie and pass it to narrow `SECURITY DEFINER` RPCs; the database hashes the token, resolves the active player session, locks the authoritative match row, and performs the allowed mutation. Session rows and credential rows have no Data API read policy. Regenerating a code deactivates the old credential and every outstanding player session.
+
+This custom event credential is preferable to email registration for M3 because it preserves the one-step court-side flow, adds no personal contact data, and remains completely separate from staff privileges. Code entropy, bcrypt verification, single-active-credential rules, short event-bounded sessions, same-origin mutation checks, and non-public credential tables provide the security boundary. A future account-linking feature can attach a player to a stronger identity without changing prediction ownership.
+
+`submit_player_prediction` locks the same match row used by official scoring. `scheduled` and `ready` are open; `live`, `paused`, `overtime`, and `finished` are locked; cancellation is explicit and neutral. The match-row lock serializes a pick racing the start command, so exactly one authoritative state wins without trusting the browser clock. A match-finalization trigger derives correctness and points from `winner_team_id`; reprocessing updates the same unique prediction and cannot duplicate points.
+
+The public leaderboard is derived from non-invalidated, non-cancelled predictions. Ordering is score, correct count, participation count, case-insensitive player display name, then stable player UUID. Public payloads contain only display name, team, rank, counts, score, and streak. Prize wording is configuration; redemption and age/commerce policy are deliberately outside scoring.
 
 ## Reliability and testing
 
 - Server-rendered public HTML remains the critical path.
 - Loading, empty, no-live, no-roster, not-found, slow, and error states are explicit.
 - Vitest covers domain rules, environment selection, repository behavior, and mapping validation.
-- `pnpm test:staging` exercises hosted public reads plus anonymous RPC/table/function denials.
-- pgTAP suites cover authenticated roles, transactional scoring, two-device revision conflicts, idempotency, audit immutability, finalization/standings, and integrity inside rolled-back transactions. The CLI runner requires Docker Desktop and is a documented pre-production gate.
+- `pnpm test:staging` exercises hosted public reads, anonymous/private prediction boundaries, player claim/pick/regeneration, Director/Scorekeeper separation, and cross-tournament denial.
+- pgTAP suites cover authenticated roles, transactional scoring, prediction identity/locking/scoring/ranking/privacy, two-device revision conflicts, idempotency, audit immutability, finalization/standings, and integrity inside rolled-back transactions. The CLI runner requires Docker Desktop and is a documented pre-production gate.
 - Production builds query the configured staging repository and generate every public match/team path.
 - `pnpm test:rehearsal` uses two independent named Auth clients plus an anonymous Realtime client to validate hosted roles, conflicts, retries, recovery, corrections, audit, overtime, finalization, and standings without a secret/service-role key.

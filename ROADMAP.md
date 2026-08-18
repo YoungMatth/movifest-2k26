@@ -48,22 +48,33 @@ Implemented exit: staging schema, hosted anonymous security checks, public Realt
 
 Exit: 52/52 hosted rehearsal checks passed through final revision 19; responsive public QA passed at every target width. Evidence and the manual physical-device drill are recorded in `docs/STAGING_REHEARSAL.md`. Docker-only pgTAP, physical staff-device rehearsal, and backup/restore remain explicit pre-production gates.
 
-## M3 — Tournament automation
+## M3 — Player Pick’em (complete; pre-production pgTAP remains)
 
-- Confirmed qualification policy, official standing snapshots, bracket seeding/progression, override audit
-- 1v1 bracket and 3-point contest operations/leaderboards
+- Secure roster-linked player access codes and event-bounded HttpOnly player sessions, separate from staff Auth
+- Authoritative match-state locking, one-pick uniqueness, pre-lock updates, automatic/idempotent scoring, cancellation handling
+- Public board, player history, deterministic privacy-safe leaderboard, homepage and Match Center promotion
+- Director-only settings, prize copy, one-time code provision/regeneration, inspection, match eligibility, audited invalidation
+- Scoped match Realtime invalidation/refetch, demo/staging activity, generated types, 44-check hosted security validation
+- Preserved 30-case rollback-only prediction pgTAP suite for Docker-enabled CI/workstation
+
+Exit: M3 migrations are applied to staging, linked-schema types are regenerated, all public/private RPC boundaries are hosted-validated, and responsive QA covers the specified player states. The Docker-only prediction pgTAP suite remains an explicit pre-production gate alongside existing M2 suites.
+
+## M4 — Tournament automation
+
+- Confirmed qualification policy, official standing snapshots, bracket seeding/progression, and override audit
+- Final 3v3 knockout bracket with transactional advancement and recovery controls
 - Dispute, forfeit, delay, and reschedule workflows
 
-## M4 — Player engagement and broadcast surfaces
+## M5 — Side events and broadcast surfaces
 
-- Player registration linkage, Pick’em locks/scoring/leaderboard
+- 1v1 bracket and 3-point contest operations/leaderboards
 - Arena Mode, social result graphics, sponsor management and campaign behavior
 
-## M5 — Launch hardening
+## M6 — Launch hardening
 
 - Accessibility/device/browser/load/poor-network audits
 - Backup/restore rehearsal, observability, credential rotation, deployment and staff training
 
 ## Immediate recommendation
 
-Complete the remaining pre-production gates in Docker-enabled CI and on physical staff devices, then plan **M3 tournament automation** as a separate milestone. Do not begin predictions, 3PT Contest, 1v1, bracket automation, or Arena Mode until the Docker/CI pgTAP suite is green.
+Proceed with **M4 tournament automation**, starting with the confirmed qualification policy and transactional 3v3 knockout bracket. Keep 3PT, 1v1, Arena Mode, and social graphics outside that milestone. Before production, run every preserved M2/M3 pgTAP suite in Docker-enabled CI, complete the physical venue rehearsal, and verify backup restoration.

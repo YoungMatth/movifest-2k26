@@ -64,7 +64,8 @@ Use `director` only for the smallest necessary group. To revoke access immediate
 
 These are release blockers even though Docker is intentionally unavailable on the current machine:
 
-- Run `pnpm exec supabase test db --linked supabase/tests/database` from Docker-enabled CI or a Docker-capable workstation. All rollback-only pgTAP suites, including the 48-case scoring suite, must pass.
+- Run `pnpm exec supabase test db --linked supabase/tests/database` from Docker-enabled CI or a Docker-capable workstation. All rollback-only pgTAP suites, including the 48-case scoring suite and 30-case M3 prediction identity/locking/scoring/privacy suite, must pass.
+- Print/provision event-day player-code slips from the Director console, then destroy any superseded slips; verify regeneration revokes the old code on a spare player fixture.
 - Repeat the documented recovery drill on the actual staff phones and venue network. The automated named-account hosted rehearsal passed 52/52 checks on August 18, 2026; physical-device behavior remains a launch gate.
 - Take and verify a database backup; rehearse restoration; confirm Vercel and Supabase observability/alert contacts.
 - Freeze production migrations and operator membership changes after the final rehearsal unless the event director approves them.

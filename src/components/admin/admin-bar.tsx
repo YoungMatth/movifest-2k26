@@ -10,10 +10,10 @@ export function AdminBar({ session }: { session: StaffSession }) {
       <nav aria-label="Navigazione operativa">
         <Link href="/admin">Overview</Link>
         <Link href="/admin/matches">Matches</Link>
+        {session.role === "director" ? <Link href="/admin/predictions">Predictions</Link> : null}
       </nav>
       <div className={styles.operatorIdentity}><span>{session.role === "director" ? "Director" : "Operator"}</span><small>{session.email}</small></div>
       <form action={logoutAction}><button type="submit">Esci</button></form>
     </header>
   );
 }
-

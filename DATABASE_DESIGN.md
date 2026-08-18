@@ -1,4 +1,4 @@
-# Supabase Database Design — M2C
+# Supabase Database Design — M3
 
 ## Executable schema
 
@@ -9,6 +9,9 @@
 - `supabase/migrations/202608170005_m2b_standings_grant_hardening.sql` removes direct standings writes so snapshots can change only through trusted database logic.
 - `supabase/migrations/202608170006_m2b_standings_tiebreak_alignment.sql` aligns persisted ranks with the domain tie-break order.
 - `supabase/migrations/202608180001_m2c_non_retryable_revision_conflicts.sql` changes expected stale revisions from retryable database SQLSTATE `40001` to the explicit PostgREST application conflict `PT409`.
+- `supabase/migrations/202608180002_m3_prediction_core.sql` adds private credentials/sessions, match eligibility, unique picks, settings, and append-only Director audit.
+- `supabase/migrations/202608180003_m3_prediction_operations.sql` adds narrow public/player/Director RPCs, authoritative locks, automatic scoring, and deterministic leaderboard derivation.
+- `supabase/migrations/202608180004_m3_public_leaderboard_boolean.sql` hardens the anonymous JSON contract so current-player state is always an explicit boolean.
 - `supabase/seed.sql` and `supabase/seeds/` contain development/staging content only. They are never production migrations.
 
 The dedicated hosted rehearsal fixture is match `00000000-0000-4000-8000-000000007006`, labeled `STAGING REHEARSAL · NOT A REAL RESULT`. Its guarded reset seed verifies the expected tournament before deleting only that match's audit/receipt rows and restoring its score, clock, state, and revision.
@@ -35,6 +38,20 @@ The dedicated hosted rehearsal fixture is match `00000000-0000-4000-8000-0000000
 `match_command_receipts` stores the UUID idempotency key, authenticated actor, exact command input, expected/result revisions, and returned JSON. It is server-internal: neither anonymous nor authenticated Data API clients can select or mutate it.
 
 `match_audit_events` stores one immutable event per successful revision with before/after snapshots, a compact reversible delta, optional correction reason, actor from `auth.uid()`, and optional link to the event reversed by undo. Active operators/directors can read their tournament's trail; nobody has direct insert/update/delete grants.
+
+## Prediction model
+
+`prediction_settings` stores the tournament enable switch, correct-pick value (one in M3), and mutable prize wording. Redemption is intentionally separate.
+
+`player_access_credentials` links exactly one active random code credential to an existing roster player. The raw formatted code is returned only by the Director provision RPC; storage contains a SHA-256 lookup digest, bcrypt verifier, four-character hint, and generation. `player_prediction_sessions` contains SHA-256 hashes of 256-bit opaque session tokens, event-bounded expiry, last-seen time, and revocation. Neither table has Data API read grants.
+
+`prediction_matches` opts published matches into Pick’em and records an explicit prediction-only cancellation. `predictions` has a composite unique constraint on tournament/player/match, requires the selected team to be a participant, stores the single mutable pre-lock selection, and holds derived resolution/points plus optional audited Director invalidation. Invalidated and cancelled rows are neutral.
+
+`prediction_admin_audit_events` is append-only and records settings changes, provision/regeneration, match eligibility/cancellation, and exceptional invalidation with actor from `auth.uid()`, reason, scoped references, and metadata.
+
+Player RPCs execute only as `anon` bearer-session operations. A claim verifies code shape, digest, bcrypt hash, published player, and approved roster; it revokes prior sessions and returns one raw opaque session token. A pick resolves that token and locks `matches` plus `prediction_matches` before accepting only `scheduled`/`ready`. Official start uses the same match-row lock, which safely serializes races. Final/correction changes trigger idempotent resolution from authoritative `winner_team_id` and configured points.
+
+Leaderboard order is score descending, correct picks descending, participation descending, case-insensitive display name, then stable player UUID. Public RPC output deliberately omits player UUIDs, Auth identifiers, email, credentials, sessions, audit actors, and raw prediction ownership.
 
 ## Authoritative scoring command
 
@@ -67,7 +84,7 @@ First-to-21, regulation expiry, overtime first-to-2, non-negative correction/und
 
 ## RLS and grants
 
-RLS is enabled on all 17 public tables. Explicit grants first revoke inherited privileges from `anon` and `authenticated`.
+RLS is enabled on all 23 public tables. Explicit grants first revoke inherited privileges from `anon` and `authenticated`.
 
 Anonymous/public users can select only a published tournament and its intentionally public active/published relationships. They cannot access membership rows or insert/update/delete any tournament data.
 
@@ -80,19 +97,22 @@ Authenticated write policies are tournament-scoped through `is_tournament_staff`
 
 M2B uses no service-role key. Cookie-authenticated users call the RPC under their own verified identity.
 
+M3 also uses no service-role key. Anonymous spectators can execute only the public feed. Player code/session RPCs are available to `anon` but expose no player-id parameter and resolve ownership from the high-entropy opaque token. Prediction administration is executable only by `authenticated`; each function repeats active Director membership for the supplied tournament. Scorekeepers receive no prediction administration capability and even Directors receive no raw credential/session/prediction table grants.
+
 ## Realtime
 
-`matches`, `match_participants`, and `announcements` are in `supabase_realtime`. Match tables use `REPLICA IDENTITY FULL`. Realtime transports committed state changes; clients still refetch authoritative state after reconnect and never write timer ticks.
+`matches`, `match_participants`, and `announcements` are in `supabase_realtime`. Match tables use `REPLICA IDENTITY FULL`. Pick’em listens only to tournament match changes and refetches its narrow authoritative feed; prediction and credential rows are never broadcast publicly. Realtime transports committed state changes; clients still refetch authoritative state after reconnect and never write timer ticks.
 
 ## Staging data and validation
 
-The deterministic seed includes two groups, eight teams, 24 approved players, long names, 11 matches across live/ready/scheduled/finished states, 22 participants, eight standings rows, head-to-head and point-difference tie scenarios, four sponsors, and an announcement.
+The deterministic seed includes two groups, eight teams, 24 approved players, long names, 11 matches across live/ready/scheduled/finished states, 22 participants, eight standings rows, head-to-head and point-difference tie scenarios, four sponsors, and an announcement. The separate M3 staging/demo seed adds settings, all published match windows, players with zero/some picks, correct/wrong/open/locked picks, leaderboard ties, and hashed sample credentials without recoverable raw codes.
 
 Validation surfaces:
 
-- `scripts/validate-staging.mjs` uses only the public URL/publishable key and verifies hosted public reads plus anonymous scoring/audit/receipt/internal-function denials.
+- `scripts/validate-staging.mjs` verifies 44 hosted public, player, Director, Scorekeeper, regeneration, locking, table-privacy, and cross-tournament checks using the publishable key plus ignored named-role rehearsal credentials.
 - `supabase/tests/database/rls.test.sql` covers all RLS flags, anonymous reads/writes, authenticated non-admin denial, director success, membership protection, and private rows.
 - `supabase/tests/database/integrity.test.sql` exercises score/foul/duration, self-play, duplicate membership, side, cross-tournament, winner, and participant-count constraints.
 - `supabase/tests/database/scoring.test.sql` contains 48 rollback-only assertions for Auth roles, start, points, fouls, clock transitions, idempotency, concurrent-device conflicts, undo, director restrictions/reasons, early and overtime finalization, transactional standings, public convergence, and audit immutability.
+- `supabase/tests/database/predictions.test.sql` preserves 30 rollback-only assertions for code claim/conflict/regeneration, own-pick enforcement, uniqueness, pre-lock update, start race loss, correct/wrong/idempotent scoring, cancellation, deterministic ties, role separation, privacy, and audit scope.
 
 The pgTAP files roll back all test identities and mutations. Supabase CLI currently requires Docker Desktop to execute them, including with `--linked`. Execution is intentionally deferred on this virtualization-disabled machine and is a **PRE-PRODUCTION requirement** in `docs/EVENT_DAY_RUNBOOK.md`.

@@ -25,6 +25,7 @@ export default async function AdminHomePage() {
           return <div className={styles.assignmentMatch}><span>{findCourt(snapshot.courts, active.courtId).name}</span><strong>{home.shortName} <i>vs</i> {away.shortName}</strong><small>{active.status} · rev {active.version}</small></div>;
         })() : <p>Apri l’elenco partite per verificare il programma pubblicato.</p>}
         <Link className={styles.adminPrimaryLink} href={active ? `/admin/matches/${active.id}` : "/admin/matches"}>{active ? "Apri scorekeeper" : "Apri matches"} <span>→</span></Link>
+        {session.role === "director" ? <Link className={styles.adminSecondaryLink} href="/admin/predictions">Pick’em control <span>→</span></Link> : null}
       </section>
       <section className={styles.safetyStrip} aria-label="Protocollo operativo">
         <div><span>01</span><strong>Controlla court e crew</strong></div>
@@ -34,4 +35,3 @@ export default async function AdminHomePage() {
     </main>
   );
 }
-

@@ -1,0 +1,17 @@
+.panel { display: grid; gap: 1.5rem; padding: clamp(2rem, 6vw, 4rem) var(--page-pad); color: var(--ink); background: var(--orange); border-bottom: 2px solid var(--ink); }
+.panel[data-status="correct"] { background: var(--lime); }
+.copy > span { font-family: var(--font-mono); font-size: .7rem; font-weight: 900; letter-spacing: .08em; }
+.copy h2 { margin-top: .65rem; font-family: var(--font-display); font-size: clamp(3.2rem, 13vw, 7rem); line-height: .7; text-transform: uppercase; }
+.copy p { max-width: 34rem; margin-top: 1rem; font-weight: 700; line-height: 1.5; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); }
+.choices button { display: grid; min-width: 0; min-height: 9rem; padding: .8rem; align-content: space-between; border: 0; border-right: 1px solid var(--ink); color: var(--ink); background: var(--paper); text-align: left; }
+.choices button:last-child { border-right: 0; text-align: right; }
+.choices button:hover:not(:disabled), .choices button:focus-visible, .choices button[data-selected] { color: var(--paper); background: var(--ink); }
+.choices button span { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; }
+.choices button strong { overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 3.5rem); line-height: .72; text-transform: uppercase; }
+.choices button small { font-family: var(--font-mono); font-size: .62rem; font-weight: 900; }
+.accessLink, .lockState { display: flex; min-height: 4rem; padding: .75rem 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--ink); color: var(--paper); background: var(--ink); font-family: var(--font-display); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; }
+.accessLink svg { width: 1.4rem; }
+.accessLink:hover { color: var(--ink); background: var(--lime); }
+.notice { min-height: 1.5rem; font-family: var(--font-mono); font-size: .68rem; font-weight: 900; text-transform: uppercase; }
+@media (min-width: 48rem) { .panel { grid-template-columns: .8fr 1.2fr; align-items: end; } .notice { grid-column: 2; } }

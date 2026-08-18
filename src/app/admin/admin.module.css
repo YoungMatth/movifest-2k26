@@ -22,6 +22,8 @@
 .assignmentMatch small { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; }
 .adminPrimaryLink { display: flex; min-height: 4rem; padding: 0 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; }
 .adminPrimaryLink:hover { color: var(--ink); background: var(--lime); }
+.adminSecondaryLink { display: flex; min-height: 3.5rem; padding: 0 1rem; align-items: center; justify-content: space-between; border: 2px solid var(--ink); color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; text-transform: uppercase; }
+.adminSecondaryLink:hover { color: var(--paper); background: var(--ink); }
 .safetyStrip { display: grid; }
 .safetyStrip div { display: grid; grid-template-columns: 3rem 1fr; min-height: 5rem; align-items: center; border-bottom: 1px solid rgb(244 240 232 / 28%); }
 .safetyStrip span { display: grid; height: 100%; place-items: center; color: var(--orange); border-right: 1px solid rgb(244 240 232 / 28%); font-family: var(--font-mono); font-size: .7rem; }

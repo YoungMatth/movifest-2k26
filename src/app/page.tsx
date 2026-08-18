@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EventCountdown } from "@/components/home/event-countdown";
 import { MatchRail } from "@/components/home/match-rail";
+import { PredictionPromo } from "@/components/home/prediction-promo";
 import { TournamentDirectory } from "@/components/home/tournament-directory";
 import { LiveGameEmpty } from "@/components/live/live-game";
 import { RealtimeEventStatusBar, RealtimeLiveGame } from "@/components/live/realtime-match";
@@ -8,12 +9,19 @@ import { GroupStandings } from "@/components/standings/group-standings";
 import { ArrowRightIcon, ArrowUpRightIcon, BallIcon } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getTournamentRepository } from "@/lib/data";
+import { getPredictionRepository } from "@/lib/predictions";
 import { getAllGroupStandings } from "@/lib/domain/selectors";
 import { getPlayersForTeam, isLiveMatchStatus, isUpcomingMatchStatus } from "@/lib/domain/tournament";
 import styles from "./page.module.css";
 
 export default async function HomePage() {
   const data = await getTournamentRepository().getHomepageData();
+  let predictionFeed;
+  try {
+    predictionFeed = await getPredictionRepository().getPublicFeed();
+  } catch {
+    predictionFeed = undefined;
+  }
   const featuredMatch = data.matches.find((match) => isLiveMatchStatus(match.status));
   const nextMatch = [...data.matches]
     .filter((match) => isUpcomingMatchStatus(match.status))
@@ -67,6 +75,8 @@ export default async function HomePage() {
       </section>
 
       <TournamentDirectory />
+
+      <PredictionPromo initialFeed={predictionFeed} matches={data.matches} teams={data.teams} tournamentId={data.tournament.id} />
 
       <section className={styles.liveSection} id="live" aria-labelledby="live-title">
         <SectionHeading

@@ -1,0 +1,79 @@
+.hero { display: grid; gap: 2rem; padding: clamp(3rem, 8vw, 7rem) var(--page-pad); border-bottom: 2px solid var(--paper); }
+.hero span, .sectionIntro > span, .settings > div > span { color: var(--orange); font-family: var(--font-mono); font-size: .7rem; font-weight: 900; letter-spacing: .1em; }
+.hero h1 { margin-top: 1rem; font-family: var(--font-display); font-size: clamp(5rem, 20vw, 12rem); line-height: .68; letter-spacing: -.05em; text-transform: uppercase; }
+.hero h1 em { color: var(--orange); font-style: normal; }
+.pulse { display: grid; min-height: 12rem; padding: 1rem; color: var(--ink); background: var(--lime); border: 2px solid var(--paper); transform: rotate(-1.5deg); }
+.pulse span { color: var(--ink); }
+.pulse strong { align-self: center; justify-self: end; font-family: var(--font-display); font-size: 7rem; line-height: .65; }
+.pulse small { align-self: end; font-family: var(--font-mono); font-size: .65rem; font-weight: 900; }
+.settings, .codes, .board, .inspection, .matchSettings, .audit { padding: clamp(2.5rem, 7vw, 6rem) var(--page-pad); border-bottom: 2px solid var(--paper); }
+.settings { display: grid; gap: 2rem; color: var(--ink); background: var(--orange); border-color: var(--ink); }
+.settings h2, .sectionIntro h2 { margin-top: .7rem; font-family: var(--font-display); font-size: clamp(3.5rem, 14vw, 7rem); line-height: .72; text-transform: uppercase; }
+.settings > div p, .sectionIntro p { max-width: 34rem; margin-top: 1rem; color: inherit; font-weight: 650; line-height: 1.5; }
+.settings form, .codeForm, .matchControl form, .inlineRecovery { display: grid; gap: 1rem; }
+.settings label, .codeForm label, .matchControl label, .inlineRecovery label { display: grid; gap: .4rem; font-family: var(--font-mono); font-size: .7rem; font-weight: 900; text-transform: uppercase; }
+.settings input, .settings textarea, .codeForm input, .codeForm select, .matchControl input, .inlineRecovery input { width: 100%; min-height: 3.4rem; padding: .7rem; border: 2px solid currentColor; border-radius: 0; color: inherit; background: var(--paper); font: 700 1rem var(--font-body); }
+.settings textarea { min-height: 7rem; resize: vertical; }
+.toggle { grid-template-columns: auto 1fr; align-items: center; }
+.toggle input, .check input { width: 1.5rem; min-height: 1.5rem; accent-color: var(--lime); }
+.settings form > button, .codeForm > button, .matchControl form > button, .inlineRecovery > button { min-height: 3.6rem; padding: .7rem; border: 2px solid currentColor; color: var(--paper); background: var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; text-transform: uppercase; }
+.actionNotice { padding: .7rem; border-left: 5px solid var(--orange); background: rgb(255 101 0 / 12%); font-size: .78rem; font-weight: 750; line-height: 1.45; }
+.actionNotice[data-ok] { border-color: var(--lime); background: rgb(223 255 50 / 10%); }
+.settings .actionNotice { border-left-color: var(--ink); background: rgb(16 16 16 / 10%); }
+.sectionIntro { margin-bottom: 2rem; }
+.codes { background-image: linear-gradient(rgb(244 240 232 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(244 240 232 / 4%) 1px, transparent 1px); background-size: 2.5rem 2.5rem; }
+.codeForm { max-width: 48rem; margin-bottom: 2rem; padding: 1rem; border: 2px solid var(--orange); }
+.codeForm input, .codeForm select, .matchControl input, .inlineRecovery input { color: var(--paper); background: var(--ink); border-color: var(--paper); }
+.codeForm > button { color: var(--ink); background: var(--orange); border-color: var(--orange); }
+.codeReceipt { max-width: 48rem; margin-bottom: 2rem; padding: 1.5rem; color: var(--ink); background: var(--lime); border: 3px dashed var(--ink); }
+.codeReceipt > span { font-family: var(--font-mono); font-size: .68rem; font-weight: 900; }
+.codeReceipt h3 { margin-top: 1rem; font-family: var(--font-display); font-size: 3rem; line-height: .75; text-transform: uppercase; }
+.codeReceipt p { margin-top: .5rem; font-size: .8rem; font-weight: 700; }
+.codeReceipt > strong { display: block; margin-block: 1.5rem; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: clamp(1.1rem, 5vw, 2rem); letter-spacing: .05em; }
+.codeReceipt > div { display: flex; gap: .5rem; }
+.codeReceipt button { min-height: 44px; padding: .6rem 1rem; border: 2px solid var(--ink); color: var(--paper); background: var(--ink); font-weight: 900; text-transform: uppercase; }
+.playerDirectory { display: grid; border-top: 1px solid var(--paper); }
+.playerDirectory a { display: grid; min-width: 0; min-height: 6.5rem; padding: .8rem; border: 1px solid var(--paper); border-top: 0; }
+.playerDirectory a:hover { color: var(--ink); background: var(--orange); }
+.playerDirectory span, .playerDirectory small { color: var(--gray-200); font-family: var(--font-mono); font-size: .62rem; font-weight: 800; }
+.playerDirectory a:hover span, .playerDirectory a:hover small { color: var(--ink); }
+.playerDirectory strong { align-self: center; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.8rem; line-height: .8; text-transform: uppercase; }
+.board { color: var(--ink); background: var(--paper); border-color: var(--ink); }
+.board .sectionIntro > span { color: var(--orange); }
+.board ol, .audit ol { margin: 0; padding: 0; border-top: 2px solid currentColor; list-style: none; }
+.board li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 4rem; min-height: 5rem; align-items: stretch; border-bottom: 1px solid currentColor; }
+.board li > b, .board li > em { display: grid; place-items: center; font-family: var(--font-display); font-size: 1.8rem; font-style: normal; }
+.board li > b { color: var(--orange); border-right: 1px solid currentColor; }
+.board li > em { color: var(--ink); background: var(--lime); border-left: 1px solid currentColor; }
+.board li > div { display: grid; min-width: 0; padding: .65rem; align-content: center; }
+.board li strong { overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.7rem; line-height: .8; text-transform: uppercase; }
+.board li small { font-family: var(--font-mono); font-size: .62rem; }
+.inspection > h3 { margin-bottom: 1.5rem; color: var(--orange); font-family: var(--font-display); font-size: 2.5rem; text-transform: uppercase; }
+.inspectionList { display: grid; gap: 1rem; }
+.inspectionList article { padding: 1rem; border: 1px solid var(--paper); }
+.inspectionList article[data-status="cancelled"] { opacity: .65; }
+.inspectionList header { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: .68rem; font-weight: 900; text-transform: uppercase; }
+.inspectionList header strong { color: var(--orange); }
+.inspectionList article > p, .inspectionList article > small { display: block; margin-top: .7rem; color: var(--gray-200); font-size: .72rem; overflow-wrap: anywhere; }
+.inlineRecovery { margin-top: 1rem; grid-template-columns: 1fr auto; }
+.inlineRecovery .actionNotice { grid-column: 1 / -1; }
+.inlineRecovery > button { align-self: end; color: var(--ink); background: var(--orange); border-color: var(--orange); font-size: 1rem; }
+.matchSettings { color: var(--ink); background: var(--orange); border-color: var(--ink); }
+.matchSettings .sectionIntro > span { color: var(--ink); }
+.matchControl { border: 2px solid var(--ink); border-bottom: 0; }
+.matchControl:last-child { border-bottom: 2px solid var(--ink); }
+.matchControl summary { display: grid; grid-template-columns: 1fr auto; min-height: 4.5rem; padding: .7rem; align-items: center; cursor: pointer; }
+.matchControl summary span, .matchControl summary b { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; }
+.matchControl summary strong { grid-row: 2; font-family: var(--font-display); font-size: 1.8rem; line-height: .8; text-transform: uppercase; }
+.matchControl summary b { grid-column: 2; grid-row: 1 / 3; }
+.matchControl form { padding: 1rem; color: var(--paper); background: var(--ink); }
+.matchControl .check { grid-template-columns: auto 1fr; align-items: center; }
+.matchControl form > button { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+.audit li { display: grid; gap: .3rem; padding: .8rem 0; border-bottom: 1px solid rgb(244 240 232 / 35%); }
+.audit time, .audit strong { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; }
+.audit strong { color: var(--orange); }
+.audit p { color: var(--gray-200); font-size: .78rem; }
+.empty { padding: 2rem; border: 1px dashed currentColor; color: var(--gray-200); }
+@media (min-width: 48rem) { .hero { grid-template-columns: 1fr 16rem; align-items: end; } .settings { grid-template-columns: .8fr 1.2fr; } .playerDirectory { grid-template-columns: 1fr 1fr; } .playerDirectory a:nth-child(odd) { border-right: 0; } .inspectionList { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 75rem) { .playerDirectory { grid-template-columns: repeat(3, 1fr); } .playerDirectory a:nth-child(odd) { border-right: 1px solid var(--paper); } .playerDirectory a:nth-child(3n + 1), .playerDirectory a:nth-child(3n + 2) { border-right: 0; } .codes { display: grid; grid-template-columns: .55fr 1.45fr; gap: 2rem 4rem; } .codes .sectionIntro { grid-column: 1; } .codeForm, .codeReceipt { grid-column: 1; } .playerDirectory { grid-column: 2; grid-row: 1 / span 3; } }
+@media print { .hero, .settings, .sectionIntro, .codeForm, .playerDirectory, .board, .inspection, .matchSettings, .audit { display: none !important; } .codes { display: block; padding: 0; } .codeReceipt { display: block; max-width: none; margin: 0; color: #000; background: #fff; border: 3px dashed #000; } .codeReceipt button { display: none; } }

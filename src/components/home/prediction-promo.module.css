@@ -1,0 +1,14 @@
+.promo { display: grid; color: var(--ink); background: var(--orange); border-block: 2px solid var(--ink); }
+.loadingPromo { display: flex; min-height: 4rem; padding: .75rem var(--page-pad); align-items: center; color: var(--ink); background: var(--orange); border-block: 2px solid var(--ink); font-family: var(--font-mono); font-size: .68rem; font-weight: 900; letter-spacing: .07em; }
+.label { display: flex; min-height: 3rem; padding: .6rem var(--page-pad); align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ink); font-family: var(--font-mono); font-size: .66rem; font-weight: 900; letter-spacing: .07em; }
+.main { position: relative; padding: clamp(2.5rem, 8vw, 5rem) var(--page-pad); overflow: hidden; }
+.main > span, .leader > span { font-family: var(--font-mono); font-size: .68rem; font-weight: 900; letter-spacing: .07em; }
+.main h2 { margin-top: .8rem; font-family: var(--font-display); font-size: clamp(3.5rem, 15vw, 7.5rem); line-height: .7; letter-spacing: -.04em; text-transform: uppercase; }
+.main h2 em { color: var(--paper); font-style: normal; -webkit-text-stroke: 1px var(--ink); }
+.main h2 i { font-size: .45em; font-style: normal; }
+.main a { display: flex; width: fit-content; min-height: 3.5rem; margin-top: 1.6rem; padding: 0 1rem; align-items: center; gap: 2rem; color: var(--paper); background: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; text-transform: uppercase; }
+.main a:hover { color: var(--ink); background: var(--lime); }
+.leader { display: grid; min-height: 10rem; padding: 1rem var(--page-pad); align-content: space-between; color: var(--paper); background: var(--ink); border-top: 1px solid var(--ink); }
+.leader strong { overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: .72; text-transform: uppercase; }
+.leader small { color: var(--lime); font-family: var(--font-mono); font-size: .7rem; font-weight: 900; }
+@media (min-width: 48rem) { .promo { grid-template-columns: minmax(0, 1.5fr) minmax(17rem, .5fr); } .label { grid-column: 1 / -1; } .leader { min-height: auto; border-top: 0; border-left: 2px solid var(--ink); } }
