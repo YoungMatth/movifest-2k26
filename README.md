@@ -1,6 +1,6 @@
 # MOVIFEST 2K26 — 3v3 OPEN
 
-Official mobile-first tournament platform for September 3, 2026. M3 adds the secure player Pick’em loop—code access, authoritative locking/scoring, player history, public leaderboard, and Director recovery—to the trusted live tournament foundation.
+Official mobile-first tournament platform for September 3, 2026. M4 adds the configurable 3PT Contest—simple/detailed scoring, rounds, ties, controlled qualification, Realtime public presentation, and audited court-side operations—to the trusted live tournament and Pick’em foundation.
 
 ## Local development
 
@@ -55,6 +55,13 @@ Schema migrations:
 - `202608180002_m3_prediction_core.sql` — private player credentials/sessions, match windows, picks, settings, and audit.
 - `202608180003_m3_prediction_operations.sql` — claim/pick/feed/Director RPCs, match locks, scoring, and leaderboard.
 - `202608180004_m3_public_leaderboard_boolean.sql` — explicit anonymous current-player boolean contract.
+- `202608180005_m4_shooting_contest_core.sql` — private contest/round/participant/run model, receipts, audit, and public revision signal.
+- `202608180006_m4_shooting_contest_operations.sql` — configurable scoring, privacy-safe feeds, and transactional contest commands.
+- `202608180007_m4_shooting_creation_and_recovery.sql` — Director contest creation and scoped operator recovery state.
+- `202608180008_m4_public_realtime_policy.sql` — published-only anonymous Realtime signal policy.
+- `202608180009_m4_atomic_shooter_reordering.sql` — swap-safe Director start-list ordering with receipts and audit.
+- `202608180010_m4_staff_state_participants.sql` — participant-aware scoped recovery payload.
+- `202608180011_m4_function_lint_cleanup.sql` — behavior-preserving procedural lint cleanup.
 
 Development/staging seed data is separate from migrations:
 
@@ -82,7 +89,7 @@ Hosted public-key validation:
 pnpm test:staging
 ```
 
-This verifies published reads, expected staging counts, live timing, M2 scoring isolation, all private M3 tables, public feed privacy, invalid/forged player access, named Director/Scorekeeper separation, tournament scope, one-time code regeneration, valid pre-lock updates, and post-start rejection (44 checks).
+This verifies 77 hosted M2/M3/M4 behaviors: public reads, live timing, scoring isolation, prediction identity/privacy, 3PT private storage, public tie state, simple/detailed score submission, atomic shooter ordering, idempotency, Director correction, Scorekeeper limits, audit immutability, Realtime signals, and tournament scope.
 
 Rollback-only pgTAP suites live in `supabase/tests/database/`:
 
@@ -90,7 +97,7 @@ Rollback-only pgTAP suites live in `supabase/tests/database/`:
 pnpm exec supabase test db --linked supabase/tests/database
 ```
 
-The CLI pgTAP runner requires Docker Desktop even with `--linked`. The preserved suites cover authenticated roles, all table RLS flags, database integrity, scoring, idempotency, concurrent-device revisions, and 30 Pick’em code/ownership/locking/race/scoring/ranking/privacy assertions. Tests create no persistent identities because every file ends with `rollback`.
+The CLI pgTAP runner requires Docker Desktop even with `--linked`. The preserved suites cover authenticated roles, all table RLS flags, database integrity, match scoring, concurrent-device revisions, 30 Pick’em assertions, and 42 3PT creation/configuration/ordering/scoring/ties/progression/privacy assertions. Tests create no persistent identities because every file ends with `rollback`.
 
 Docker cannot run on the current virtualization-disabled machine, so this suite is intentionally deferred—not removed or bypassed. It is a **PRE-PRODUCTION requirement** and must pass in Docker-enabled CI or on a capable workstation. Do not troubleshoot BIOS virtualization as part of M2B.
 
@@ -103,6 +110,7 @@ Staff accounts are pre-created in Supabase Auth; there is no public signup. An a
 - `/admin/matches` — match queue
 - `/admin/matches/[id]` — scorekeeper and director correction surface
 - `/admin/predictions` — Director-only Pick’em settings, access codes, inspection, and audited recovery
+- `/admin/contests/3pt` — Scorekeeper run entry and Director contest/round/tie/progression/winner controls
 
 Use [the event-day runbook](docs/EVENT_DAY_RUNBOOK.md) for onboarding, normal scoring, offline/conflict handling, recovery drills, and launch gates. The staging-only rehearsal reset is `supabase/seeds/20260817_m2b_scorekeeper_match.sql`; never run it in production.
 

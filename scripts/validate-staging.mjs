@@ -124,6 +124,48 @@ if (!tournament) {
     record(`anonymous ${table} storage is private`, Boolean(error), error ? "denied" : "unexpectedly readable");
   }
 
+  for (const table of ["shooting_contests", "shooting_rounds", "shooting_participants", "shooting_round_entries", "shooting_runs", "shooting_command_receipts", "shooting_audit_events"]) {
+    const { error } = await client.from(table).select("*").limit(1);
+    record(`anonymous ${table} storage is private`, Boolean(error), error ? "denied" : "unexpectedly readable");
+  }
+  await expectCount("shooting_public_updates", 3, (query) => query.eq("tournament_id", tournament.id));
+  const { data: shootingFeed, error: shootingFeedError } = await client.rpc("get_shooting_public_feed", { tournament_slug: tournamentSlug });
+  record("anonymous public 3PT feed is available", !shootingFeedError && Boolean(shootingFeed?.featured), shootingFeedError ? "failed" : "passed");
+  const publicShootingText = JSON.stringify(shootingFeed ?? {});
+  record(
+    "public 3PT feed leaks no staff, audit, receipt, or hidden scoring configuration",
+    !/actorId|email|idempotency|scoreBreakdown|scoringConfig|commandReceipt/i.test(publicShootingText),
+    /actorId|email|idempotency|scoreBreakdown|scoringConfig|commandReceipt/i.test(publicShootingText) ? "private key found" : "passed",
+  );
+  record(
+    "public 3PT feed preserves explicit tied state",
+    publicShootingText.includes('"qualificationState":"tied"'),
+    publicShootingText.includes('"qualificationState":"tied"') ? "passed" : "missing tie fixture",
+  );
+  record(
+    "private scoring-validation contests do not leak into public 3PT feed",
+    !publicShootingText.includes("COMMAND VALIDATION · PRIVATE"),
+    publicShootingText.includes("COMMAND VALIDATION · PRIVATE") ? "private fixture leaked" : "passed",
+  );
+  const { error: anonymousShootingCommandError } = await client.rpc("execute_shooting_command", {
+    p_contest_id: "00000000-0000-4000-8000-000000009001",
+    p_command_type: "select_current_run",
+    p_expected_revision: 12,
+    p_idempotency_key: crypto.randomUUID(),
+    p_payload: { roundEntryId: "00000000-0000-4000-8000-000000009410" },
+  });
+  record("anonymous and Pick'em player contexts cannot modify 3PT state", Boolean(anonymousShootingCommandError), anonymousShootingCommandError ? "denied" : "unexpectedly allowed");
+  const { error: anonymousShootingOrderError } = await client.rpc("reorder_shooting_participant", {
+    p_contest_id: "00000000-0000-4000-8000-000000009006",
+    p_participant_id: "00000000-0000-4000-8000-000000009213",
+    p_new_order: 2,
+    p_expected_revision: 1,
+    p_idempotency_key: crypto.randomUUID(),
+  });
+  record("anonymous contexts cannot reorder 3PT shooters", Boolean(anonymousShootingOrderError), anonymousShootingOrderError ? "denied" : "unexpectedly allowed");
+  const { error: anonymousShootingStateError } = await client.rpc("get_shooting_staff_contest_state", { target_contest_id: "00000000-0000-4000-8000-000000009001" });
+  record("hidden 3PT scoring configuration is staff-only", Boolean(anonymousShootingStateError), anonymousShootingStateError ? "denied" : "unexpectedly readable");
+
   const { data: predictionFeed, error: predictionFeedError } = await client.rpc("get_prediction_public_feed", { tournament_slug: tournamentSlug });
   record("anonymous public Pick'em feed is available", !predictionFeedError && Boolean(predictionFeed), predictionFeedError ? "failed" : "passed");
   const publicPredictionText = JSON.stringify(predictionFeed ?? {});
@@ -179,6 +221,136 @@ if (!tournament) {
     ]);
     record("Director has no raw access-code table privilege", Boolean(directorRawError), directorRawError ? "denied" : "unexpectedly readable");
     record("Scorekeeper has no raw prediction table privilege", Boolean(scorekeeperRawError), scorekeeperRawError ? "denied" : "unexpectedly readable");
+
+    const [{ data: shootingDirectorDashboard, error: shootingDirectorError }, { data: shootingScorekeeperDashboard, error: shootingScorekeeperError }, { error: shootingOutsideError }] = await Promise.all([
+      directorClient.rpc("get_shooting_admin_dashboard", { target_tournament_id: tournament.id }),
+      scorekeeperClient.rpc("get_shooting_admin_dashboard", { target_tournament_id: tournament.id }),
+      directorClient.rpc("get_shooting_admin_dashboard", { target_tournament_id: "ffffffff-ffff-4fff-8fff-ffffffffffff" }),
+    ]);
+    record("Director can access tournament-scoped 3PT configuration", !shootingDirectorError && shootingDirectorDashboard?.role === "director", shootingDirectorError ? "failed" : "passed");
+    record("Scorekeeper can access the scoped 3PT operator feed", !shootingScorekeeperError && shootingScorekeeperDashboard?.role === "scorekeeper", shootingScorekeeperError ? "failed" : "passed");
+    record("Director receives no 3PT authority outside the assigned tournament", Boolean(shootingOutsideError), shootingOutsideError ? "denied" : "unexpectedly allowed");
+    const [{ error: directorShootingRawError }, { error: scorekeeperShootingRawError }] = await Promise.all([
+      directorClient.from("shooting_command_receipts").select("id").limit(1),
+      scorekeeperClient.from("shooting_runs").select("id").limit(1),
+    ]);
+    record("Director has no raw 3PT command-receipt privilege", Boolean(directorShootingRawError), directorShootingRawError ? "denied" : "unexpectedly readable");
+    record("Scorekeeper has no raw 3PT run-table privilege", Boolean(scorekeeperShootingRawError), scorekeeperShootingRawError ? "denied" : "unexpectedly readable");
+
+    async function contestState(contestId) {
+      return directorClient.rpc("get_shooting_staff_contest_state", { target_contest_id: contestId });
+    }
+    async function shootingCommand(commandClient, contestId, revision, commandType, payload, key = crypto.randomUUID()) {
+      return commandClient.rpc("execute_shooting_command", {
+        p_contest_id: contestId,
+        p_command_type: commandType,
+        p_expected_revision: revision,
+        p_idempotency_key: key,
+        p_payload: payload,
+      });
+    }
+
+    const orderContestId = "00000000-0000-4000-8000-000000009006";
+    const orderedParticipantId = "00000000-0000-4000-8000-000000009213";
+    const orderInitialResult = await contestState(orderContestId);
+    const orderInitial = orderInitialResult.data;
+    const originalParticipant = orderInitial?.participants?.find((participant) => participant.id === orderedParticipantId);
+    const displacedParticipant = orderInitial?.participants?.find((participant) => participant.id !== orderedParticipantId);
+    const requestedOrder = originalParticipant?.sortOrder === 1 ? 2 : 1;
+    const orderKey = crypto.randomUUID();
+    const scorekeeperOrder = orderInitial ? await scorekeeperClient.rpc("reorder_shooting_participant", {
+      p_contest_id: orderContestId,
+      p_participant_id: orderedParticipantId,
+      p_new_order: requestedOrder,
+      p_expected_revision: orderInitial.revision,
+      p_idempotency_key: crypto.randomUUID(),
+    }) : { error: new Error("missing order fixture") };
+    record("Scorekeeper cannot reorder the 3PT start list", Boolean(scorekeeperOrder.error), scorekeeperOrder.error ? "denied" : "unexpectedly allowed");
+    const directorOrder = orderInitial ? await directorClient.rpc("reorder_shooting_participant", {
+      p_contest_id: orderContestId,
+      p_participant_id: orderedParticipantId,
+      p_new_order: requestedOrder,
+      p_expected_revision: orderInitial.revision,
+      p_idempotency_key: orderKey,
+    }) : { error: new Error("missing order fixture"), data: null };
+    const duplicateOrder = orderInitial ? await directorClient.rpc("reorder_shooting_participant", {
+      p_contest_id: orderContestId,
+      p_participant_id: orderedParticipantId,
+      p_new_order: requestedOrder,
+      p_expected_revision: orderInitial.revision,
+      p_idempotency_key: orderKey,
+    }) : { error: new Error("missing order fixture"), data: null };
+    record("Director can atomically reorder the 3PT start list", !directorOrder.error, directorOrder.error ? "failed" : "passed");
+    record("3PT start-list reordering is idempotent for an exact retry", !duplicateOrder.error && duplicateOrder.data?.revision === directorOrder.data?.revision, duplicateOrder.error ? "failed" : "passed");
+    const orderAfterResult = await contestState(orderContestId);
+    const reorderedParticipant = orderAfterResult.data?.participants?.find((participant) => participant.id === orderedParticipantId);
+    const swappedParticipant = orderAfterResult.data?.participants?.find((participant) => participant.id === displacedParticipant?.id);
+    record(
+      "3PT start-list reordering swaps occupied positions without duplicates",
+      reorderedParticipant?.sortOrder === requestedOrder && swappedParticipant?.sortOrder === originalParticipant?.sortOrder,
+      reorderedParticipant && swappedParticipant ? `${reorderedParticipant.sortOrder}/${swappedParticipant.sortOrder}` : "missing fixture",
+    );
+
+    const simpleContestId = "00000000-0000-4000-8000-000000009004";
+    const simpleEntryId = "00000000-0000-4000-8000-000000009415";
+    let simpleStateResult = await contestState(simpleContestId);
+    const simpleInitial = simpleStateResult.data;
+    const simpleCreate = simpleInitial ? await shootingCommand(directorClient, simpleContestId, simpleInitial.revision, "create_tiebreak_run", { roundEntryId: simpleEntryId, reason: "Hosted simple-mode score validation" }) : { error: new Error("missing state") };
+    simpleStateResult = await contestState(simpleContestId);
+    const simpleAfterCreate = simpleStateResult.data;
+    const simpleSelect = simpleAfterCreate ? await shootingCommand(scorekeeperClient, simpleContestId, simpleAfterCreate.revision, "select_current_run", { roundEntryId: simpleEntryId }) : { error: new Error("missing state") };
+    simpleStateResult = await contestState(simpleContestId);
+    const simpleSelectedState = simpleStateResult.data;
+    const simpleRun = simpleSelectedState?.runs?.find((run) => run.status === "live");
+    const simpleSubmitKey = crypto.randomUUID();
+    const simpleSubmit = simpleRun ? await shootingCommand(scorekeeperClient, simpleContestId, simpleSelectedState.revision, "submit_run", { runId: simpleRun.id, score: 7, scoreBreakdown: { units: [] }, reason: "" }, simpleSubmitKey) : { error: new Error("missing live run") };
+    const simpleDuplicate = simpleRun ? await shootingCommand(scorekeeperClient, simpleContestId, simpleSelectedState.revision, "submit_run", { runId: simpleRun.id, score: 7, scoreBreakdown: { units: [] }, reason: "" }, simpleSubmitKey) : { error: new Error("missing live run") };
+    record("Scorekeeper can select and submit a normal SIMPLE 3PT run", !simpleCreate.error && !simpleSelect.error && !simpleSubmit.error, simpleCreate.error || simpleSelect.error || simpleSubmit.error ? "failed" : "passed");
+    record("3PT run submission is idempotent for an exact command retry", !simpleDuplicate.error && simpleDuplicate.data?.revision === simpleSubmit.data?.revision, simpleDuplicate.error ? "failed" : "passed");
+
+    simpleStateResult = await contestState(simpleContestId);
+    const simpleCompleteState = simpleStateResult.data;
+    const scorekeeperCorrection = simpleRun && simpleCompleteState ? await shootingCommand(scorekeeperClient, simpleContestId, simpleCompleteState.revision, "correct_run", { runId: simpleRun.id, score: 7, scoreBreakdown: { units: [] }, reason: "Hosted unauthorized correction check" }) : { error: new Error("missing run") };
+    record("Scorekeeper cannot correct a completed 3PT score", Boolean(scorekeeperCorrection.error), scorekeeperCorrection.error ? "denied" : "unexpectedly allowed");
+    const directorCorrection = simpleRun && simpleCompleteState ? await shootingCommand(directorClient, simpleContestId, simpleCompleteState.revision, "correct_run", { runId: simpleRun.id, score: 7, scoreBreakdown: { units: [] }, reason: "Hosted Director score correction validation" }) : { error: new Error("missing run") };
+    record("Director can perform a reasoned 3PT score correction", !directorCorrection.error, directorCorrection.error ? "failed" : "passed");
+    simpleStateResult = await contestState(simpleContestId);
+    const simpleCorrectedState = simpleStateResult.data;
+    const simpleRoundId = simpleCorrectedState?.rounds?.[0]?.id;
+    const simpleComplete = simpleRoundId && simpleCorrectedState ? await shootingCommand(directorClient, simpleContestId, simpleCorrectedState.revision, "complete_round", { roundId: simpleRoundId, reason: "" }) : { error: new Error("missing round") };
+    record("Director can complete a fully scored 3PT round", !simpleComplete.error, simpleComplete.error ? "failed" : "passed");
+
+    const detailedContestId = "00000000-0000-4000-8000-000000009005";
+    const detailedEntryId = "00000000-0000-4000-8000-000000009416";
+    let detailedStateResult = await contestState(detailedContestId);
+    const detailedInitial = detailedStateResult.data;
+    const detailedCreate = detailedInitial ? await shootingCommand(directorClient, detailedContestId, detailedInitial.revision, "create_tiebreak_run", { roundEntryId: detailedEntryId, reason: "Hosted detailed-mode score validation" }) : { error: new Error("missing state") };
+    detailedStateResult = await contestState(detailedContestId);
+    const detailedAfterCreate = detailedStateResult.data;
+    const detailedSelect = detailedAfterCreate ? await shootingCommand(scorekeeperClient, detailedContestId, detailedAfterCreate.revision, "select_current_run", { roundEntryId: detailedEntryId }) : { error: new Error("missing state") };
+    detailedStateResult = await contestState(detailedContestId);
+    const detailedSelected = detailedStateResult.data;
+    const detailedRun = detailedSelected?.runs?.find((run) => run.status === "live");
+    const detailedSubmit = detailedRun ? await shootingCommand(scorekeeperClient, detailedContestId, detailedSelected.revision, "submit_run", {
+      runId: detailedRun.id,
+      score: 0,
+      scoreBreakdown: { units: [{ id: "left", made: 2, bonusMade: 1 }, { id: "right", made: 2, bonusMade: 0 }] },
+      reason: "",
+    }) : { error: new Error("missing live run") };
+    record("Scorekeeper can submit a server-calculated DETAILED 3PT run", !detailedCreate.error && !detailedSelect.error && !detailedSubmit.error, detailedCreate.error || detailedSelect.error || detailedSubmit.error ? "failed" : "passed");
+    detailedStateResult = await contestState(detailedContestId);
+    const detailedScoredState = detailedStateResult.data;
+    const savedDetailedRun = detailedScoredState?.runs?.find((run) => run.id === detailedRun?.id);
+    record("detailed 3PT total is calculated from configured units", savedDetailedRun?.score === 8, savedDetailedRun?.score ?? "missing");
+    const detailedRoundId = detailedScoredState?.rounds?.[0]?.id;
+    if (detailedRoundId && detailedScoredState) await shootingCommand(directorClient, detailedContestId, detailedScoredState.revision, "complete_round", { roundId: detailedRoundId, reason: "" });
+
+    const latestMainState = await contestState("00000000-0000-4000-8000-000000009001");
+    const completedMainRun = latestMainState.data?.runs?.find((run) => run.status === "complete");
+    const scorekeeperOverride = completedMainRun && latestMainState.data ? await shootingCommand(scorekeeperClient, "00000000-0000-4000-8000-000000009001", latestMainState.data.revision, "correct_run", { runId: completedMainRun.id, score: completedMainRun.score, scoreBreakdown: { units: [] }, reason: "Hosted role boundary validation" }) : { error: new Error("missing run") };
+    record("Scorekeeper cannot perform Director overrides on the public contest", Boolean(scorekeeperOverride.error), scorekeeperOverride.error ? "denied" : "unexpectedly allowed");
+    const { error: auditMutationError } = await directorClient.from("shooting_audit_events").update({ reason: "tampered" }).eq("contest_id", simpleContestId);
+    record("3PT audit history is immutable to staff clients", Boolean(auditMutationError), auditMutationError ? "denied" : "unexpectedly mutable");
 
     const firstProvision = await directorClient.rpc("provision_player_access_code", {
       target_tournament_id: tournament.id,

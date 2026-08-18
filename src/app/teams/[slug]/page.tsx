@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MatchCard } from "@/components/tournament/match-card";
 import { getTournamentRepository } from "@/lib/data";
 import { getPlayersForTeam } from "@/lib/domain/tournament";
 import { getMatchesForTeam, getNextMatchForTeam, getTeamStanding } from "@/lib/domain/selectors";
+import { getShootingContestRepository } from "@/lib/shooting";
 import styles from "@/app/public-pages.module.css";
 
 interface TeamPageProps {
@@ -32,6 +34,15 @@ export default async function TeamDetailPage({ params }: TeamPageProps) {
   const teamMatches = getMatchesForTeam(snapshot.matches, team.id);
   const nextMatch = getNextMatchForTeam(snapshot.matches, team.id);
   const completed = teamMatches.filter((match) => match.status === "finished").reverse();
+  let shootingParticipants: { id: string; displayName: string }[] = [];
+  try {
+    const shootingFeed = await getShootingContestRepository().getPublicFeed();
+    shootingParticipants = shootingFeed.featured?.participants
+      .filter((participant) => participant.teamName === team.name)
+      .map(({ id, displayName }) => ({ id, displayName })) ?? [];
+  } catch {
+    shootingParticipants = [];
+  }
 
   return (
     <main className={styles.page} id="main-content">
@@ -63,6 +74,8 @@ export default async function TeamDetailPage({ params }: TeamPageProps) {
         </div>
         {roster.length > 0 ? <div className={styles.roster}>{roster.map((player) => <div className={styles.rosterRow} key={player.id}><span>#{String(player.number).padStart(2, "0")}</span><strong>{player.displayName}</strong><small>{player.city}</small></div>)}</div> : <div className={styles.emptyState} role="status"><strong>Roster in verifica.</strong><p>I nomi verranno pubblicati dopo l’approvazione ufficiale.</p></div>}
       </section>
+
+      {shootingParticipants.length ? <section className={styles.sideEventCallout} aria-labelledby="team-3pt-title"><span>3PT CONTEST / CREW ENTRY</span><h2 id="team-3pt-title">From the arc.</h2><p>{shootingParticipants.map((participant) => participant.displayName).join(" · ")} {shootingParticipants.length === 1 ? "rappresenta" : "rappresentano"} {team.name} nel 3PT Contest.</p><Link href="/contests/3pt">Apri il contest →</Link></section> : null}
 
       <section className={styles.orangeSection} aria-labelledby="team-next-title">
         <div className={styles.sectionIntro}>

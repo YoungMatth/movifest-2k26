@@ -1,0 +1,147 @@
+.page { min-height: 100vh; overflow: hidden; background: var(--paper); }
+.hero { position: relative; isolation: isolate; min-height: min(52rem, calc(100svh - var(--header-height))); padding: 1rem var(--page-pad) clamp(2rem, 7vw, 5rem); overflow: hidden; color: var(--paper); background: var(--ink); }
+.hero::before { position: absolute; z-index: -2; inset: 0; background-image: linear-gradient(rgba(244,240,232,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(244,240,232,0.07) 1px, transparent 1px); background-size: clamp(2.5rem, 8vw, 6rem) clamp(2.5rem, 8vw, 6rem); content: ""; mask-image: linear-gradient(black, transparent 88%); }
+.hero::after { position: absolute; z-index: -1; right: -15%; bottom: -10%; width: 62%; height: 34%; background: var(--orange); content: ""; transform: rotate(-6deg); }
+.heroTop { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--muted-ink); color: var(--muted-paper); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }
+.heroTop span:last-child { display: none; }
+.heroTitle { position: relative; z-index: 2; padding-top: clamp(3rem, 11vw, 7rem); }
+.heroTitle > span { display: block; margin-bottom: 1rem; color: var(--orange); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.1em; }
+.heroTitle h1 { max-width: 7ch; font-family: var(--font-display); font-size: clamp(6.5rem, 29vw, 16rem); font-weight: 900; line-height: 0.63; letter-spacing: -0.065em; text-transform: uppercase; }
+.heroTitle h1 i { color: var(--ink); font-style: normal; -webkit-text-stroke: 2px var(--paper); }
+.stateLockup { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; max-width: 36rem; margin-top: clamp(4rem, 11vw, 8rem); padding: 1rem; border: 2px solid var(--paper); background: var(--ink); box-shadow: 0.5rem 0.5rem 0 var(--orange); }
+.stateLockup > span { align-self: end; color: var(--orange); font-family: var(--font-display); font-size: 2.3rem; font-weight: 900; line-height: 0.8; text-transform: uppercase; }
+.stateLockup > strong { grid-row: 1 / 3; grid-column: 2; font-family: var(--font-display); font-size: 4.2rem; line-height: 0.75; }
+.stateLockup > small { color: var(--muted-paper); font-family: var(--font-mono); font-size: 0.67rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.courtMark { position: absolute; z-index: 0; top: 5rem; right: -8rem; width: 25rem; height: 25rem; border: 2px solid var(--muted-ink); border-radius: 50%; }
+.courtMark::before { position: absolute; top: 50%; right: 50%; width: 34rem; border-top: 2px solid var(--muted-ink); content: ""; transform: rotate(-15deg); transform-origin: right; }
+.courtMark i { position: absolute; inset: 4rem; border: 2px solid var(--muted-ink); border-radius: 50%; }
+.courtMark span { position: absolute; top: 50%; left: 50%; color: rgba(244,240,232,0.07); font-family: var(--font-display); font-size: 14rem; font-weight: 900; line-height: 1; transform: translate(-50%, -50%); }
+
+.connection { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0.65rem var(--page-pad); border-bottom: 1px solid var(--ink); background: var(--paper); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.connection span { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--orange); }
+.connection[data-state="live"] span { background: var(--lime); box-shadow: 0 0 0 4px rgba(223,255,50,0.25); }
+.connection[data-state="offline"] { color: var(--paper); background: var(--ink); }
+.recoveryNotice { padding: 0.8rem var(--page-pad); background: var(--orange); font-size: 0.78rem; font-weight: 800; }
+
+.liveStage { display: grid; padding: clamp(3rem, 8vw, 7rem) var(--page-pad); color: var(--ink); background: var(--orange); }
+.liveLabel { display: flex; align-items: center; gap: 0.55rem; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.08em; }
+.liveLabel i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ink); animation: pulse 1.4s ease-in-out infinite; }
+.shooterBlock { min-width: 0; margin-top: 2rem; }
+.shooterBlock > span { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 850; letter-spacing: 0.08em; }
+.shooterBlock h2 { max-width: 11ch; margin-top: 0.7rem; font-family: var(--font-display); font-size: clamp(5rem, 22vw, 11rem); font-weight: 900; line-height: 0.68; letter-spacing: -0.05em; text-transform: uppercase; overflow-wrap: anywhere; }
+.shooterBlock p { margin-top: 1rem; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.currentScore { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.currentScore span { align-self: center; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.06em; }
+.currentScore strong { font-family: var(--font-display); font-size: clamp(8rem, 38vw, 18rem); font-weight: 900; line-height: 0.58; letter-spacing: -0.08em; }
+.currentScore small { grid-column: 2; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 850; text-align: right; }
+.liveContext { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3rem; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.liveContext > div { min-width: 0; min-height: 7rem; padding: 0.8rem; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.liveContext span { display: block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.06em; }
+.liveContext strong { display: block; margin-top: 1rem; font-family: var(--font-display); font-size: clamp(1.5rem, 6vw, 2.5rem); line-height: 0.85; text-transform: uppercase; overflow-wrap: anywhere; }
+
+.leaderboard { padding: clamp(4rem, 9vw, 8rem) var(--page-pad); color: var(--paper); background: var(--ink); }
+.leaderboard > header { display: grid; gap: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--paper); }
+.leaderboard header > div:first-child > span,
+.roster > div > span,
+.program header > span,
+.winnerStage > span { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+.leaderboard h2,
+.roster h2,
+.program h2 { margin-top: 0.8rem; font-family: var(--font-display); font-size: clamp(4rem, 16vw, 8rem); font-weight: 900; line-height: 0.72; letter-spacing: -0.04em; text-transform: uppercase; }
+.roundTabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.roundTabs > span { width: 100%; color: var(--muted-paper); font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; }
+.roundTabs button { min-height: 44px; padding: 0 0.85rem; border: 1px solid var(--muted-ink); background: transparent; color: var(--paper); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.05em; }
+.roundTabs button[aria-pressed="true"] { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.leaderboard ol { margin: 0; padding: 0; list-style: none; }
+.leaderboard li { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; min-height: 6.5rem; border-bottom: 1px solid var(--muted-ink); }
+.leaderboard li > b { align-self: start; padding-top: 1rem; color: var(--orange); font-family: var(--font-mono); font-size: 0.72rem; }
+.leaderboard li > div { min-width: 0; }
+.leaderboard li > div strong { display: block; font-family: var(--font-display); font-size: clamp(2rem, 8vw, 4rem); font-weight: 900; line-height: 0.82; text-transform: uppercase; overflow-wrap: anywhere; }
+.leaderboard li > div small { display: block; margin-top: 0.35rem; color: var(--muted-paper); font-size: 0.68rem; line-height: 1.35; overflow-wrap: anywhere; }
+.leaderboard li > span { position: absolute; right: 0; bottom: 0.55rem; padding: 0.2rem 0.35rem; border: 1px solid var(--muted-ink); color: var(--muted-paper); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 850; letter-spacing: 0.05em; text-transform: uppercase; }
+.leaderboard li[data-state="live"] { background: var(--orange); color: var(--ink); }
+.leaderboard li[data-state="live"] > b,
+.leaderboard li[data-state="live"] small { color: var(--ink); }
+.leaderboard li[data-state="qualified"] > span,
+.leaderboard li[data-state="winner"] > span { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+.leaderboard li[data-state="eliminated"] { color: var(--muted-paper); }
+.leaderboard li > em { grid-column: 3; grid-row: 1; min-width: 3.3rem; font-family: var(--font-display); font-size: clamp(3.5rem, 15vw, 7rem); font-style: normal; font-weight: 900; line-height: 0.7; text-align: right; }
+.leaderboard li > i { position: absolute; z-index: 2; right: 0; bottom: -0.52rem; padding: 0.16rem 0.4rem; background: var(--orange); color: var(--ink); font-family: var(--font-mono); font-size: 0.68rem; font-style: normal; font-weight: 900; letter-spacing: 0.04em; }
+.qualificationLine { margin-bottom: 1rem; border-bottom: 2px dashed var(--orange) !important; }
+.noRuns { margin-top: 2rem; padding: 2rem; border: 1px dashed var(--muted-paper); }
+.noRuns strong { font-family: var(--font-display); font-size: 2.5rem; text-transform: uppercase; }
+.noRuns p { margin-top: 0.7rem; color: var(--muted-paper); }
+
+.roster { display: grid; gap: 2.5rem; padding: clamp(4rem, 9vw, 8rem) var(--page-pad); background: var(--paper); }
+.roster > div p { max-width: 38rem; margin-top: 1.3rem; color: var(--gray-700); line-height: 1.65; }
+.roster ol { margin: 0; padding: 0; border-top: 2px solid var(--ink); list-style: none; }
+.roster li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; min-height: 4.7rem; border-bottom: 1px solid var(--ink); }
+.roster li > b { align-self: start; padding-top: 0.8rem; color: var(--orange); font-family: var(--font-mono); font-size: 0.7rem; }
+.roster li > strong { font-family: var(--font-display); font-size: clamp(1.6rem, 7vw, 3rem); line-height: 0.9; text-transform: uppercase; overflow-wrap: anywhere; }
+.roster li > span { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 850; }
+
+.program { padding: clamp(4rem, 9vw, 8rem) var(--page-pad); border-top: 3px solid var(--ink); background: var(--orange); }
+.program > div { display: grid; gap: 1px; margin-top: 2rem; background: var(--ink); border: 2px solid var(--ink); }
+.program article { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.45rem 1rem; min-height: 8rem; padding: 1rem; background: var(--paper); }
+.program article[data-final] { background: var(--lime); }
+.program article > span { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.06em; }
+.program time { grid-row: 2 / 4; font-family: var(--font-display); font-size: 3rem; font-weight: 900; line-height: 0.8; }
+.program strong { font-family: var(--font-display); font-size: clamp(1.8rem, 7vw, 3.3rem); line-height: 0.85; text-transform: uppercase; overflow-wrap: anywhere; }
+.program small { font-size: 0.68rem; }
+
+.winnerStage { position: relative; isolation: isolate; display: grid; min-height: 44rem; align-content: center; padding: clamp(4rem, 9vw, 8rem) var(--page-pad); overflow: hidden; color: var(--ink); background: var(--lime); }
+.winnerStage h2 { max-width: 7ch; margin-top: 1rem; font-family: var(--font-display); font-size: clamp(6rem, 25vw, 14rem); font-weight: 900; line-height: 0.62; letter-spacing: -0.06em; text-transform: uppercase; }
+.winnerStage h2 i { color: var(--lime); font-style: normal; -webkit-text-stroke: 2px var(--ink); }
+.winnerStage > div:not(.winnerRings) { max-width: 45rem; margin-top: 3rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.winnerStage > div strong { font-family: var(--font-display); font-size: clamp(3rem, 11vw, 6rem); line-height: 0.8; text-transform: uppercase; overflow-wrap: anywhere; }
+.winnerStage > div p { margin-top: 0.7rem; font-weight: 800; text-transform: uppercase; }
+.winnerStage > b { position: absolute; right: var(--page-pad); bottom: clamp(3rem, 8vw, 7rem); display: grid; font-family: var(--font-display); font-size: clamp(7rem, 30vw, 16rem); line-height: 0.65; }
+.winnerStage > b small { font-family: var(--font-mono); font-size: 0.7rem; text-align: right; }
+.winnerRings { position: absolute; z-index: -1; top: 50%; right: -12rem; width: 32rem; height: 32rem; border: 2px solid rgba(16,16,16,0.25); border-radius: 50%; transform: translateY(-50%); }
+.winnerRings i { position: absolute; inset: 4rem; border: 2px solid rgba(16,16,16,0.2); border-radius: 50%; }
+.winnerRings i:nth-child(2) { inset: 8rem; }
+.winnerRings i:nth-child(3) { inset: 12rem; }
+
+.emptyState,
+.errorState,
+.loading { min-height: calc(100svh - var(--header-height)); padding: clamp(5rem, 12vw, 10rem) var(--page-pad); color: var(--paper); background: var(--ink); }
+.emptyState > span,
+.errorState > span,
+.loading > span { color: var(--orange); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.08em; }
+.emptyState h1,
+.errorState h1,
+.loading h1 { max-width: 9ch; margin-top: 1rem; font-family: var(--font-display); font-size: clamp(5rem, 21vw, 11rem); line-height: 0.67; text-transform: uppercase; }
+.emptyState p,
+.errorState p { max-width: 38rem; margin-top: 2rem; color: var(--muted-paper); line-height: 1.65; }
+.errorState button { min-height: 48px; margin-top: 2rem; padding: 0 1rem; border: 2px solid var(--orange); background: var(--orange); color: var(--ink); font-weight: 900; text-transform: uppercase; }
+.loading div { width: min(30rem, 100%); height: 0.6rem; margin-top: 3rem; overflow: hidden; background: var(--muted-ink); }
+.loading div::after { display: block; width: 40%; height: 100%; background: var(--orange); animation: load 1.2s ease-in-out infinite alternate; content: ""; }
+
+@media (min-width: 640px) { .heroTop span:last-child { display: inline; } }
+@media (min-width: 768px) {
+  .heroTitle h1 { font-size: clamp(9rem, 21vw, 16rem); }
+  .stateLockup { margin-left: auto; }
+  .liveStage { grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.5fr); gap: 1rem 3rem; }
+  .liveLabel { grid-column: 1 / -1; }
+  .currentScore { margin-top: 2rem; border-top: 0; border-left: 2px solid var(--ink); padding: 1rem 0 0 2rem; }
+  .liveContext { grid-column: 1 / -1; }
+  .leaderboard > header { grid-template-columns: 1fr auto; align-items: end; }
+  .roundTabs { max-width: 28rem; justify-content: flex-end; }
+  .roundTabs > span { text-align: right; }
+  .leaderboard li { grid-template-columns: 3rem minmax(0, 1fr) 6rem 7rem; min-height: 7.5rem; }
+  .leaderboard li > span { position: static; justify-self: end; }
+  .leaderboard li > em { grid-column: 4; }
+  .roster { grid-template-columns: minmax(18rem, 0.75fr) 1.25fr; }
+  .program { display: grid; grid-template-columns: minmax(18rem, 0.75fr) 1.25fr; gap: 3rem; }
+  .program > div { margin-top: 0; }
+}
+@media (min-width: 1200px) {
+  .hero::after { right: -6%; width: 48%; }
+  .courtMark { right: 4%; width: 36rem; height: 36rem; }
+  .stateLockup { position: absolute; right: var(--page-pad); bottom: 5rem; width: min(36rem, 42%); }
+  .liveStage { grid-template-columns: 1.3fr 0.7fr; }
+}
+
+@keyframes pulse { 50% { opacity: 0.3; } }
+@keyframes load { to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .liveLabel i, .loading div::after { animation: none; } }

@@ -9,6 +9,20 @@
   padding: clamp(3rem, 8vw, 7rem) var(--page-pad);
 }
 
+.sideEventCallout {
+  position: relative;
+  padding: clamp(3rem, 8vw, 6rem) var(--page-pad);
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  border-top: 3px solid var(--orange);
+}
+
+.sideEventCallout > span { color: var(--orange); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.08em; }
+.sideEventCallout h2 { max-width: 8ch; margin-top: 0.8rem; font-family: var(--font-display); font-size: clamp(4rem, 15vw, 7rem); line-height: 0.72; text-transform: uppercase; }
+.sideEventCallout p { max-width: 42rem; margin-top: 1.2rem; color: var(--muted-paper); line-height: 1.6; }
+.sideEventCallout a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1.5rem; padding: 0 0.9rem; border: 1px solid var(--orange); color: var(--orange); font-size: 0.72rem; font-weight: 850; text-transform: uppercase; }
+
 .paperSection {
   color: var(--ink);
   background: var(--paper);

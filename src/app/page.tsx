@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EventCountdown } from "@/components/home/event-countdown";
 import { MatchRail } from "@/components/home/match-rail";
 import { PredictionPromo } from "@/components/home/prediction-promo";
+import { ThreePointPromo } from "@/components/home/three-point-promo";
 import { TournamentDirectory } from "@/components/home/tournament-directory";
 import { LiveGameEmpty } from "@/components/live/live-game";
 import { RealtimeEventStatusBar, RealtimeLiveGame } from "@/components/live/realtime-match";
@@ -10,6 +11,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, BallIcon } from "@/components/ui/icon
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getTournamentRepository } from "@/lib/data";
 import { getPredictionRepository } from "@/lib/predictions";
+import { getShootingContestRepository } from "@/lib/shooting";
 import { getAllGroupStandings } from "@/lib/domain/selectors";
 import { getPlayersForTeam, isLiveMatchStatus, isUpcomingMatchStatus } from "@/lib/domain/tournament";
 import styles from "./page.module.css";
@@ -17,10 +19,16 @@ import styles from "./page.module.css";
 export default async function HomePage() {
   const data = await getTournamentRepository().getHomepageData();
   let predictionFeed;
+  let shootingFeed;
   try {
     predictionFeed = await getPredictionRepository().getPublicFeed();
   } catch {
     predictionFeed = undefined;
+  }
+  try {
+    shootingFeed = await getShootingContestRepository().getPublicFeed();
+  } catch {
+    shootingFeed = undefined;
   }
   const featuredMatch = data.matches.find((match) => isLiveMatchStatus(match.status));
   const nextMatch = [...data.matches]
@@ -75,6 +83,8 @@ export default async function HomePage() {
       </section>
 
       <TournamentDirectory />
+
+      <ThreePointPromo feed={shootingFeed} />
 
       <PredictionPromo initialFeed={predictionFeed} matches={data.matches} teams={data.teams} tournamentId={data.tournament.id} />
 

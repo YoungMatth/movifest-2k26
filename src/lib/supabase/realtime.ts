@@ -11,6 +11,7 @@ import type { DatabaseRow } from "@/lib/supabase/mappers";
 
 type MatchRealtimeRow = DatabaseRow<"matches">;
 type ParticipantRealtimeRow = DatabaseRow<"match_participants">;
+type ShootingUpdateRealtimeRow = DatabaseRow<"shooting_public_updates">;
 
 export type MatchStateChange =
   | { kind: "match"; row: MatchRealtimeRow }
@@ -73,4 +74,30 @@ export function subscribeToTournamentMatchState({
     channel,
     unsubscribe: () => client.removeChannel(channel),
   };
+}
+
+export function subscribeToShootingContestUpdates({
+  client,
+  tournamentId,
+  contestId,
+  onChange,
+  onStatus,
+}: {
+  client: SupabaseClient<Database>;
+  tournamentId: string;
+  contestId: string;
+  onChange: (row: ShootingUpdateRealtimeRow) => void;
+  onStatus?: (status: string) => void;
+}): MatchStateSubscription {
+  const channel = client
+    .channel(`shooting-state:${contestId}:${crypto.randomUUID()}`)
+    .on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "shooting_public_updates", filter: `contest_id=eq.${contestId}` },
+      (payload: RealtimePostgresChangesPayload<ShootingUpdateRealtimeRow>) => {
+        if (payload.eventType === "UPDATE" && payload.new.tournament_id === tournamentId) onChange(payload.new);
+      },
+    )
+    .subscribe((status) => onStatus?.(status));
+  return { channel, unsubscribe: () => client.removeChannel(channel) };
 }

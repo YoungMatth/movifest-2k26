@@ -22,7 +22,7 @@ Build the official digital court-side companion for MOVIFEST 2K26 — 3v3 OPEN o
 
 ## Current release in this repository
 
-M0–M3 now establish the public event platform, trusted live-scoring path, hosted staging rehearsal, and complete player Pick’em loop. Public routes use hosted Supabase staging when configured and retain deterministic demo mode. Players claim an existing roster identity with a one-time MOVIFEST code, make or change picks before the authoritative start, follow personal outcomes, and compete on a privacy-safe leaderboard. Staff Auth stays separate; only Directors receive prediction configuration, code regeneration, and audited recovery tools. The hosted security suite passes 44 checks. 3PT operations, 1v1 brackets, knockout automation, Arena Mode, and social graphics remain intentionally outside M3.
+M0–M4 now establish the public event platform, trusted live-scoring path, hosted staging rehearsal, complete player Pick’em loop, and the complete configurable 3PT Contest. The 3PT experience supports simple totals or station detail, arbitrary configured rounds, roster-linked and guest shooters, explicit unresolved ties, Director-confirmed qualification, scorekeeper run entry, audited correction/recovery, public Realtime refetch, and a reusable champion presentation. Public routes use hosted Supabase staging when configured and retain deterministic demo mode. Staff Auth and Pick’em player identity remain separate. The hosted security suite passes 77 checks. 1v1, 3v3 knockout automation, Arena Mode, and social graphics remain intentionally outside M4.
 
 ## Functional scope over time
 

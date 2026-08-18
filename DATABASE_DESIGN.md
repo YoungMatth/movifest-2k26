@@ -1,4 +1,4 @@
-# Supabase Database Design — M3
+# Supabase Database Design — M4
 
 ## Executable schema
 
@@ -12,6 +12,13 @@
 - `supabase/migrations/202608180002_m3_prediction_core.sql` adds private credentials/sessions, match eligibility, unique picks, settings, and append-only Director audit.
 - `supabase/migrations/202608180003_m3_prediction_operations.sql` adds narrow public/player/Director RPCs, authoritative locks, automatic scoring, and deterministic leaderboard derivation.
 - `supabase/migrations/202608180004_m3_public_leaderboard_boolean.sql` hardens the anonymous JSON contract so current-player state is always an explicit boolean.
+- `supabase/migrations/202608180005_m4_shooting_contest_core.sql` adds shooting contests, rounds, roster-linked/guest participants, round entries, versioned runs, receipts, immutable audit, and a narrow public revision signal.
+- `supabase/migrations/202608180006_m4_shooting_contest_operations.sql` adds configurable score validation/calculation, privacy-safe public/admin feeds, and the transactional shooting command engine.
+- `supabase/migrations/202608180007_m4_shooting_creation_and_recovery.sql` adds Director contest creation and tournament-scoped operator recovery state.
+- `supabase/migrations/202608180008_m4_public_realtime_policy.sql` permits anonymous reads of published revision signals without granting access to private contest tables.
+- `supabase/migrations/202608180009_m4_atomic_shooter_reordering.sql` adds swap-safe, revisioned, idempotent Director start-list ordering without weakening the unique-order constraint.
+- `supabase/migrations/202608180010_m4_staff_state_participants.sql` adds the tournament-scoped start list to the staff recovery payload so ordering can be verified after reconnection.
+- `supabase/migrations/202608180011_m4_function_lint_cleanup.sql` removes two dead procedural locals from the deployed admin/command functions without changing their signatures, grants, or behavior.
 - `supabase/seed.sql` and `supabase/seeds/` contain development/staging content only. They are never production migrations.
 
 The dedicated hosted rehearsal fixture is match `00000000-0000-4000-8000-000000007006`, labeled `STAGING REHEARSAL · NOT A REAL RESULT`. Its guarded reset seed verifies the expected tournament before deleting only that match's audit/receipt rows and restoring its score, clock, state, and revision.
@@ -53,6 +60,18 @@ Player RPCs execute only as `anon` bearer-session operations. A claim verifies c
 
 Leaderboard order is score descending, correct picks descending, participation descending, case-insensitive display name, then stable player UUID. Public RPC output deliberately omits player UUIDs, Auth identifiers, email, credentials, sessions, audit actors, and raw prediction ownership.
 
+## 3PT shooting contest model
+
+`shooting_contests` owns schedule, publication, lifecycle, active round/current run, winner, and optimistic revision. `shooting_rounds` provides any ordered round count with its own `simple` or `detailed` mode, advancing count, and private JSON scoring configuration. Simple configuration defines a permitted total range. Detailed configuration contains an arbitrary list of named units/stations with attempts, normal value, optional bonus attempts, and bonus value; no rack, shot, round, or qualifier count is hard-coded.
+
+`shooting_participants` references either one existing tournament player or an isolated guest name/team. Registered entrants resolve their public team through the approved roster and never duplicate player records. A guest has no `player_id`, Auth identity, prediction credential/session, or tournament membership. Partial uniqueness prevents the same player entering one contest twice.
+
+`shooting_round_entries` is the controlled participation/qualification boundary for a round. It stores shooting order, explicit `waiting`/`tied`/`qualified`/`eliminated`/`winner` state, confirmed rank, and optional reasoned tie order. `shooting_runs` stores one primary run plus optional numbered tie-break runs, score, private detailed breakdown, timestamps, status, and revision. A Director confirmation—not a ranking side effect—creates next-round entries.
+
+`shooting_command_receipts` deduplicates one authenticated actor and UUID command key against the exact input. `shooting_audit_events` records actor/role, action, time, before/after snapshots, meaningful delta, and required correction/override reason. Both histories reject update/delete. `shooting_public_updates` exposes only published contest/tournament IDs, committed revision, and timestamp for Realtime invalidation.
+
+`execute_shooting_command` repeats tournament membership authority, locks the contest, handles stale revision conflicts, validates the command by role/lifecycle, calculates detailed totals from configuration, performs the mutation, advances one contest revision, appends audit/receipt rows, and publishes the revision in one transaction. `reorder_shooting_participant` uses the same boundary and atomically swaps an occupied order rather than risking a unique-key collision. Scorekeepers can select and submit ordinary runs only. Director-only actions include structure/configuration, participant recovery and ordering, shoot-off creation, correction, tie resolution, qualification confirmation, reopening, and winner changes.
+
 ## Authoritative scoring command
 
 `execute_match_command` is a `SECURITY DEFINER` function with `search_path = ''` and execute granted only to `authenticated`. It:
@@ -84,7 +103,7 @@ First-to-21, regulation expiry, overtime first-to-2, non-negative correction/und
 
 ## RLS and grants
 
-RLS is enabled on all 23 public tables. Explicit grants first revoke inherited privileges from `anon` and `authenticated`.
+RLS is enabled on every public table. Explicit grants first revoke inherited privileges from `anon` and `authenticated`.
 
 Anonymous/public users can select only a published tournament and its intentionally public active/published relationships. They cannot access membership rows or insert/update/delete any tournament data.
 
@@ -97,22 +116,23 @@ Authenticated write policies are tournament-scoped through `is_tournament_staff`
 
 M2B uses no service-role key. Cookie-authenticated users call the RPC under their own verified identity.
 
-M3 also uses no service-role key. Anonymous spectators can execute only the public feed. Player code/session RPCs are available to `anon` but expose no player-id parameter and resolve ownership from the high-entropy opaque token. Prediction administration is executable only by `authenticated`; each function repeats active Director membership for the supplied tournament. Scorekeepers receive no prediction administration capability and even Directors receive no raw credential/session/prediction table grants.
+M3/M4 use no service-role key. Anonymous spectators can execute only privacy-safe public feeds. Player code/session RPCs are available to `anon` but provide no contest authority. Shooting tables, configuration, score breakdowns, receipts, and audit remain unavailable through raw Data API grants; staff use narrow RPCs that repeat tournament membership checks.
 
 ## Realtime
 
-`matches`, `match_participants`, and `announcements` are in `supabase_realtime`. Match tables use `REPLICA IDENTITY FULL`. Pick’em listens only to tournament match changes and refetches its narrow authoritative feed; prediction and credential rows are never broadcast publicly. Realtime transports committed state changes; clients still refetch authoritative state after reconnect and never write timer ticks.
+`matches`, `match_participants`, `announcements`, and `shooting_public_updates` are in `supabase_realtime`. Match and shooting signal tables use `REPLICA IDENTITY FULL`. Pick’em listens only to tournament match changes; 3PT listens only to its contest signal. Both refetch narrow authoritative feeds. Prediction, credential, shooting run/configuration, receipt, and audit rows are never broadcast publicly.
 
 ## Staging data and validation
 
-The deterministic seed includes two groups, eight teams, 24 approved players, long names, 11 matches across live/ready/scheduled/finished states, 22 participants, eight standings rows, head-to-head and point-difference tie scenarios, four sponsors, and an announcement. The separate M3 staging/demo seed adds settings, all published match windows, players with zero/some picks, correct/wrong/open/locked picks, leaderboard ties, and hashed sample credentials without recoverable raw codes.
+The deterministic seed includes two groups, eight teams, 24 approved players, long names, 11 matches across live/ready/scheduled/finished states, 22 participants, eight standings rows, head-to-head and point-difference tie scenarios, four sponsors, and an announcement. The separate M3 staging/demo seed adds prediction states. The M4 staging seed adds a public active final with current/waiting/completed shooters, tied leaders, completed qualifying states, a guest and long names, a public upcoming fixture, a reusable winner rehearsal, plus three unpublished repeatable simple/detailed/order command fixtures. Its refresh preserves immutable command history and never deletes a fixture once it has receipts or audit events.
 
 Validation surfaces:
 
-- `scripts/validate-staging.mjs` verifies 44 hosted public, player, Director, Scorekeeper, regeneration, locking, table-privacy, and cross-tournament checks using the publishable key plus ignored named-role rehearsal credentials.
+- `scripts/validate-staging.mjs` verifies 77 hosted public, player, Director, Scorekeeper, prediction, 3PT simple/detailed scoring and atomic ordering, idempotency, audit, privacy, Realtime signal, and cross-tournament checks using the publishable key plus ignored named-role rehearsal credentials.
 - `supabase/tests/database/rls.test.sql` covers all RLS flags, anonymous reads/writes, authenticated non-admin denial, director success, membership protection, and private rows.
 - `supabase/tests/database/integrity.test.sql` exercises score/foul/duration, self-play, duplicate membership, side, cross-tournament, winner, and participant-count constraints.
 - `supabase/tests/database/scoring.test.sql` contains 48 rollback-only assertions for Auth roles, start, points, fouls, clock transitions, idempotency, concurrent-device conflicts, undo, director restrictions/reasons, early and overtime finalization, transactional standings, public convergence, and audit immutability.
 - `supabase/tests/database/predictions.test.sql` preserves 30 rollback-only assertions for code claim/conflict/regeneration, own-pick enforcement, uniqueness, pre-lock update, start race loss, correct/wrong/idempotent scoring, cancellation, deterministic ties, role separation, privacy, and audit scope.
+- `supabase/tests/database/shooting_contest.test.sql` preserves 42 rollback-only assertions for creation, player/guest eligibility, atomic ordering, configurable simple/detailed scoring, duplicate/idempotent commands, ties, qualification confirmation, next-round creation, winner/correction, role separation, audit immutability, privacy, and Realtime convergence.
 
 The pgTAP files roll back all test identities and mutations. Supabase CLI currently requires Docker Desktop to execute them, including with `--linked`. Execution is intentionally deferred on this virtualization-disabled machine and is a **PRE-PRODUCTION requirement** in `docs/EVENT_DAY_RUNBOOK.md`.

@@ -939,6 +939,544 @@ export type Database = {
           },
         ]
       }
+      shooting_audit_events: {
+        Row: {
+          action: string
+          actor_id: string
+          actor_role: string
+          after_state: Json
+          before_state: Json
+          contest_id: string
+          created_at: string
+          delta: Json
+          id: string
+          participant_id: string | null
+          reason: string | null
+          round_id: string | null
+          run_id: string | null
+          tournament_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          actor_role: string
+          after_state?: Json
+          before_state?: Json
+          contest_id: string
+          created_at?: string
+          delta?: Json
+          id?: string
+          participant_id?: string | null
+          reason?: string | null
+          round_id?: string | null
+          run_id?: string | null
+          tournament_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          actor_role?: string
+          after_state?: Json
+          before_state?: Json
+          contest_id?: string
+          created_at?: string
+          delta?: Json
+          id?: string
+          participant_id?: string | null
+          reason?: string | null
+          round_id?: string | null
+          run_id?: string | null
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_audit_events_contest_id_tournament_id_fkey"
+            columns: ["contest_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_contests"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_audit_events_participant_id_tournament_id_contest_fkey"
+            columns: ["participant_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_participants"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_audit_events_round_id_tournament_id_contest_id_fkey"
+            columns: ["round_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_rounds"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_audit_events_run_id_tournament_id_contest_id_fkey"
+            columns: ["run_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_runs"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_audit_events_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_command_receipts: {
+        Row: {
+          actor_id: string
+          command_type: string
+          contest_id: string
+          created_at: string
+          expected_revision: number
+          id: string
+          idempotency_key: string
+          payload: Json
+          result: Json
+          result_revision: number
+          tournament_id: string
+        }
+        Insert: {
+          actor_id: string
+          command_type: string
+          contest_id: string
+          created_at?: string
+          expected_revision: number
+          id?: string
+          idempotency_key: string
+          payload?: Json
+          result: Json
+          result_revision: number
+          tournament_id: string
+        }
+        Update: {
+          actor_id?: string
+          command_type?: string
+          contest_id?: string
+          created_at?: string
+          expected_revision?: number
+          id?: string
+          idempotency_key?: string
+          payload?: Json
+          result?: Json
+          result_revision?: number
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_command_receipts_contest_id_tournament_id_fkey"
+            columns: ["contest_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_contests"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_command_receipts_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_contests: {
+        Row: {
+          active_round_id: string | null
+          completed_at: string | null
+          created_at: string
+          current_run_id: string | null
+          id: string
+          is_published: boolean
+          name: string
+          scheduled_at: string
+          slug: string
+          started_at: string | null
+          status: string
+          tournament_id: string
+          updated_at: string
+          version: number
+          winner_participant_id: string | null
+        }
+        Insert: {
+          active_round_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          current_run_id?: string | null
+          id?: string
+          is_published?: boolean
+          name: string
+          scheduled_at: string
+          slug: string
+          started_at?: string | null
+          status?: string
+          tournament_id: string
+          updated_at?: string
+          version?: number
+          winner_participant_id?: string | null
+        }
+        Update: {
+          active_round_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          current_run_id?: string | null
+          id?: string
+          is_published?: boolean
+          name?: string
+          scheduled_at?: string
+          slug?: string
+          started_at?: string | null
+          status?: string
+          tournament_id?: string
+          updated_at?: string
+          version?: number
+          winner_participant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_contests_active_round_fkey"
+            columns: ["active_round_id", "tournament_id", "id"]
+            isOneToOne: false
+            referencedRelation: "shooting_rounds"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_contests_current_run_fkey"
+            columns: ["current_run_id", "tournament_id", "id"]
+            isOneToOne: false
+            referencedRelation: "shooting_runs"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_contests_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shooting_contests_winner_participant_fkey"
+            columns: ["winner_participant_id", "tournament_id", "id"]
+            isOneToOne: false
+            referencedRelation: "shooting_participants"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+        ]
+      }
+      shooting_participants: {
+        Row: {
+          contest_id: string
+          created_at: string
+          guest_name: string | null
+          guest_team_name: string | null
+          id: string
+          player_id: string | null
+          sort_order: number
+          status: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          contest_id: string
+          created_at?: string
+          guest_name?: string | null
+          guest_team_name?: string | null
+          id?: string
+          player_id?: string | null
+          sort_order: number
+          status?: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          contest_id?: string
+          created_at?: string
+          guest_name?: string | null
+          guest_team_name?: string | null
+          id?: string
+          player_id?: string | null
+          sort_order?: number
+          status?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_participants_contest_id_tournament_id_fkey"
+            columns: ["contest_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_contests"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_participants_player_id_tournament_id_fkey"
+            columns: ["player_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_participants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_public_updates: {
+        Row: {
+          contest_id: string
+          revision: number
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          contest_id: string
+          revision: number
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          contest_id?: string
+          revision?: number
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_public_updates_contest_id_tournament_id_fkey"
+            columns: ["contest_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_contests"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_public_updates_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_round_entries: {
+        Row: {
+          confirmed_rank: number | null
+          contest_id: string
+          created_at: string
+          id: string
+          participant_id: string
+          qualification_state: string
+          round_id: string
+          seed_order: number
+          tie_resolution_order: number | null
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          confirmed_rank?: number | null
+          contest_id: string
+          created_at?: string
+          id?: string
+          participant_id: string
+          qualification_state?: string
+          round_id: string
+          seed_order: number
+          tie_resolution_order?: number | null
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          confirmed_rank?: number | null
+          contest_id?: string
+          created_at?: string
+          id?: string
+          participant_id?: string
+          qualification_state?: string
+          round_id?: string
+          seed_order?: number
+          tie_resolution_order?: number | null
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_round_entries_participant_id_tournament_id_contes_fkey"
+            columns: ["participant_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_participants"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_round_entries_round_id_tournament_id_contest_id_fkey"
+            columns: ["round_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_rounds"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_round_entries_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_rounds: {
+        Row: {
+          advancing_count: number | null
+          completed_at: string | null
+          contest_id: string
+          created_at: string
+          id: string
+          label: string
+          name: string
+          opened_at: string | null
+          scoring_config: Json
+          scoring_mode: string
+          sequence: number
+          status: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          advancing_count?: number | null
+          completed_at?: string | null
+          contest_id: string
+          created_at?: string
+          id?: string
+          label: string
+          name: string
+          opened_at?: string | null
+          scoring_config?: Json
+          scoring_mode?: string
+          sequence: number
+          status?: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          advancing_count?: number | null
+          completed_at?: string | null
+          contest_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          name?: string
+          opened_at?: string | null
+          scoring_config?: Json
+          scoring_mode?: string
+          sequence?: number
+          status?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_rounds_contest_id_tournament_id_fkey"
+            columns: ["contest_id", "tournament_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_contests"
+            referencedColumns: ["id", "tournament_id"]
+          },
+          {
+            foreignKeyName: "shooting_rounds_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shooting_runs: {
+        Row: {
+          completed_at: string | null
+          contest_id: string
+          created_at: string
+          id: string
+          participant_id: string
+          revision: number
+          round_entry_id: string
+          round_id: string
+          run_type: string
+          score: number | null
+          score_breakdown: Json | null
+          sequence: number
+          started_at: string | null
+          status: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contest_id: string
+          created_at?: string
+          id?: string
+          participant_id: string
+          revision?: number
+          round_entry_id: string
+          round_id: string
+          run_type?: string
+          score?: number | null
+          score_breakdown?: Json | null
+          sequence: number
+          started_at?: string | null
+          status?: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          contest_id?: string
+          created_at?: string
+          id?: string
+          participant_id?: string
+          revision?: number
+          round_entry_id?: string
+          round_id?: string
+          run_type?: string
+          score?: number | null
+          score_breakdown?: Json | null
+          sequence?: number
+          started_at?: string | null
+          status?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shooting_runs_participant_id_tournament_id_contest_id_fkey"
+            columns: ["participant_id", "tournament_id", "contest_id"]
+            isOneToOne: false
+            referencedRelation: "shooting_participants"
+            referencedColumns: ["id", "tournament_id", "contest_id"]
+          },
+          {
+            foreignKeyName: "shooting_runs_round_entry_id_tournament_id_contest_id_roun_fkey"
+            columns: [
+              "round_entry_id",
+              "tournament_id",
+              "contest_id",
+              "round_id",
+            ]
+            isOneToOne: false
+            referencedRelation: "shooting_round_entries"
+            referencedColumns: ["id", "tournament_id", "contest_id", "round_id"]
+          },
+          {
+            foreignKeyName: "shooting_runs_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sponsors: {
         Row: {
           active_from: string | null
@@ -1367,11 +1905,26 @@ export type Database = {
         Args: { target_tournament_id: string }
         Returns: undefined
       }
+      calculate_shooting_detailed_score: {
+        Args: { p_breakdown: Json; p_config: Json }
+        Returns: number
+      }
       claim_player_prediction_access: {
         Args: {
           access_code: string
           existing_session_token?: string
           tournament_slug: string
+        }
+        Returns: Json
+      }
+      create_shooting_contest: {
+        Args: {
+          contest_name: string
+          contest_scheduled_at: string
+          contest_slug: string
+          publish_contest: boolean
+          reason: string
+          target_tournament_id: string
         }
         Returns: Json
       }
@@ -1388,6 +1941,16 @@ export type Database = {
         }
         Returns: Json
       }
+      execute_shooting_command: {
+        Args: {
+          p_command_type: string
+          p_contest_id: string
+          p_expected_revision: number
+          p_idempotency_key: string
+          p_payload?: Json
+        }
+        Returns: Json
+      }
       generate_player_access_code: { Args: never; Returns: string }
       get_player_prediction_feed: {
         Args: { session_token: string; tournament_slug: string }
@@ -1401,6 +1964,18 @@ export type Database = {
         Args: { tournament_slug: string }
         Returns: Json
       }
+      get_shooting_admin_dashboard: {
+        Args: { target_tournament_id: string }
+        Returns: Json
+      }
+      get_shooting_public_feed: {
+        Args: { tournament_slug: string }
+        Returns: Json
+      }
+      get_shooting_staff_contest_state: {
+        Args: { target_contest_id: string }
+        Returns: Json
+      }
       invalidate_player_prediction: {
         Args: {
           reason: string
@@ -1408,6 +1983,10 @@ export type Database = {
           target_tournament_id: string
         }
         Returns: Json
+      }
+      is_published_shooting_contest: {
+        Args: { target_contest_id: string; target_tournament_id: string }
+        Returns: boolean
       }
       is_tournament_staff: {
         Args: { allowed_roles: string[]; target_tournament_id: string }
@@ -1448,6 +2027,16 @@ export type Database = {
         Args: { target_group_id: string }
         Returns: undefined
       }
+      reorder_shooting_participant: {
+        Args: {
+          p_contest_id: string
+          p_expected_revision: number
+          p_idempotency_key: string
+          p_new_order: number
+          p_participant_id: string
+        }
+        Returns: Json
+      }
       resolve_player_prediction_session: {
         Args: { raw_token: string; touch_session?: boolean }
         Returns: {
@@ -1464,6 +2053,18 @@ export type Database = {
       revoke_player_prediction_session: {
         Args: { session_token: string }
         Returns: boolean
+      }
+      shooting_contest_public_payload: {
+        Args: { p_contest_id: string }
+        Returns: Json
+      }
+      shooting_scoring_config_is_valid: {
+        Args: { p_config: Json; p_mode: string }
+        Returns: boolean
+      }
+      shooting_staff_role: {
+        Args: { p_tournament_id: string }
+        Returns: string
       }
       submit_player_prediction: {
         Args: {

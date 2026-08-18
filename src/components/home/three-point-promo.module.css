@@ -1,0 +1,19 @@
+.module { position: relative; isolation: isolate; display: grid; gap: 1.5rem; padding: clamp(2rem, 6vw, 4rem) var(--page-pad); overflow: hidden; color: var(--paper); background: var(--ink); border-top: 3px solid var(--orange); border-bottom: 3px solid var(--orange); }
+.module[data-state="live"] { color: var(--ink); background: var(--orange); border-color: var(--ink); }
+.label { display: flex; align-items: center; gap: 0.75rem; }
+.label span,
+.copy > span { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+.label b { display: grid; width: 3.2rem; height: 3.2rem; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-family: var(--font-display); font-size: 1.35rem; transform: rotate(-8deg); }
+.copy { position: relative; z-index: 1; }
+.copy > span { color: var(--orange); }
+.module[data-state="live"] .copy > span { color: var(--ink); }
+.copy h2 { max-width: 9ch; margin-top: 0.65rem; font-family: var(--font-display); font-size: clamp(4rem, 16vw, 8rem); font-weight: 900; line-height: 0.72; letter-spacing: -0.045em; text-transform: uppercase; }
+.copy p { margin-top: 1rem; font-size: 0.86rem; font-weight: 800; text-transform: uppercase; }
+.module > a { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; width: fit-content; min-height: 48px; padding: 0 1rem; border: 2px solid currentColor; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.module > a svg { width: 1rem; }
+.target { position: absolute; z-index: -1; top: 50%; right: -8rem; width: 22rem; height: 22rem; border: 2px solid rgba(244,240,232,0.2); border-radius: 50%; transform: translateY(-50%); }
+.module[data-state="live"] .target { border-color: rgba(16,16,16,0.2); }
+.target i { position: absolute; inset: 4rem; border: 2px solid currentColor; border-radius: 50%; opacity: 0.14; }
+.target i:last-child { inset: 8rem; }
+@media (min-width: 768px) { .module { grid-template-columns: 8rem minmax(0, 1fr) auto; align-items: center; } .label { display: grid; } .module > a { align-self: end; } .target { right: 18%; width: 30rem; height: 30rem; } }
+
